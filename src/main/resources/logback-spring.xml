@@ -1,0 +1,96 @@
+<configuration>
+	<include resource="org/springframework/boot/logging/logback/defaults.xml" />
+	<include
+		resource="org/springframework/boot/logging/logback/console-appender.xml" />
+
+	<property name="TRACE_LOG" value="logs/trace.log" />
+	<property name="ERROR_LOG" value="logs/error.log" />
+	<property name="APP_LOG" value="logs/app.log" />
+
+	<appender name="FILE-ROLLING"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${TRACE_LOG}</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>logs/archived/trace.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+			<maxFileSize>10MB</maxFileSize>
+			<totalSizeCap>20GB</totalSizeCap>
+			<maxHistory>60</maxHistory>
+		</rollingPolicy>
+
+		<encoder>
+			<pattern>%d %p %c [%t] [%X{user}] %m%n</pattern>
+		</encoder>
+	</appender>
+
+	<appender name="FILE-ERROR"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${ERROR_LOG}</file>
+
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>logs/archived/error.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+			<maxFileSize>10MB</maxFileSize>
+			<totalSizeCap>20GB</totalSizeCap>
+			<maxHistory>60</maxHistory>
+		</rollingPolicy>
+
+		<encoder>
+			<pattern>%d %p %c [%t] [%X{user}] %m%n</pattern>
+		</encoder>
+	</appender>
+
+	<appender name="APP-LOG"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${APP_LOG}</file>
+
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+			<fileNamePattern>logs/archived/app.%d{yyyy-MM-dd}.%i.log.gz</fileNamePattern>
+			<maxFileSize>10MB</maxFileSize>
+			<totalSizeCap>20GB</totalSizeCap>
+			<maxHistory>60</maxHistory>
+		</rollingPolicy>
+
+		<encoder>
+			<pattern>%d %p %c [%t] [%X{user}] %m%n</pattern>
+		</encoder>
+	</appender>
+
+	<springProfile name="local,dev,test">
+		<logger
+			name="org.springframework.web.filter.CommonsRequestLoggingFilter">
+			<level value="DEBUG" />
+		</logger>
+		<logger name="TRACE_APP" level="debug" additivity="true">
+			<appender-ref ref="FILE-ROLLING" />
+		</logger>
+		<logger name="TRACE_ERROR" level="error" additivity="true">
+			<appender-ref ref="FILE-ERROR" />
+		</logger>
+		<logger name="org.springframework" level="INFO" additivity="true">
+			<appender-ref ref="CONSOLE" />
+		</logger>
+		<root level="INFO">
+			<appender-ref ref="CONSOLE" />
+			<appender-ref ref="APP-LOG" />
+		</root>
+	</springProfile>
+
+	<springProfile name="prod">
+		<logger
+			name="org.springframework.web.filter.CommonsRequestLoggingFilter">
+			<level value="DEBUG" />
+		</logger>
+		<logger name="TRACE_APP" level="debug" additivity="false">
+			<appender-ref ref="FILE-ROLLING" />
+		</logger>
+		<logger name="TRACE_ERROR" level="error" additivity="false">
+			<appender-ref ref="FILE-ERROR" />
+		</logger>
+		<root level="INFO">
+			<appender-ref ref="FILE" />
+		</root>
+	</springProfile>
+
+</configuration>
