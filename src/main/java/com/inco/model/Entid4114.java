@@ -5,7 +5,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "entid_4114", schema = "informix")
+@Table(name = "entid_4114", schema = "informix", catalog = "sicu")
 @IdClass(Entid4114Id.class)
 public class Entid4114 implements Serializable {
 

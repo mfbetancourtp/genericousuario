@@ -16,7 +16,7 @@ import jakarta.persistence.Table;
  * 
  */
 @Entity
-@Table(name = "gen_aplicacion", schema = "sicu")
+@Table(name = "gen_aplicacion", schema = "sicu", catalog = "sicu")
 @NamedQueries({
     @NamedQuery(name = "GenAplicacion.findAll", query = "SELECT g FROM GenAplicacion g"),
     @NamedQuery(name = "GenAplicacion.findByName", query = "SELECT g FROM GenAplicacion g WHERE g.nombre = ?1")

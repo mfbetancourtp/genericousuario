@@ -5,7 +5,7 @@ import java.io.Serializable;
 
 
 @Entity
-@Table(name = "gen_usuario", schema = "informix")
+@Table(name = "gen_usuario", schema = "informix", catalog = "sicu")
 public class GenUsuario implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -23,7 +23,7 @@ public class GenUsuario implements Serializable {
     @Column(name = "apellidos", nullable = false)
     private String apellidos;
 
-    @ManyToOne
+    @ManyToOne(optional = false) // Esto indica que no puede ser nulo
     @JoinColumn(name = "cliente", nullable = false)
     private GenCliente cliente;
 
