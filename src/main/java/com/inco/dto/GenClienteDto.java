@@ -3,20 +3,14 @@ package com.inco.dto;
 import java.io.Serializable;
 
 public class GenClienteDto implements Serializable {
-
-    private static final long serialVersionUID = 1L;
-
+	
+	private static final long serialVersionUID = 1L;
 
     private int id;
-
     private String nombre;
-
     private short codigo;
-
     private short sucursal;
-
     private char tipo;
-
     private char estado;
     private Entid4114Dto entid4114;
     
@@ -63,5 +57,8 @@ public class GenClienteDto implements Serializable {
 		this.entid4114 = entid4114;
 	}
     
+    
+
+   
     
 }

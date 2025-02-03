@@ -24,7 +24,6 @@ public class GenClienteController {
     @Autowired
     private GenClienteService genClienteService;
 
-    // Obtener todos los clientes
     @GetMapping
     public ResponseEntity<List<GenCliente>> getAllClientes() {
         List<GenCliente> clientes = genClienteService.getAllClientes();
@@ -46,16 +45,37 @@ public class GenClienteController {
     }
 
     // Crear un nuevo cliente
+//    @PostMapping
+//    public ResponseEntity<GenCliente> createCliente(@RequestBody GenCliente cliente) {
+//        try {
+//            GenCliente nuevoCliente = genClienteService.createCliente(cliente);
+//            return new ResponseEntity<>(nuevoCliente, HttpStatus.CREATED);
+//        } catch (RuntimeException e) {
+//            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+//        }
+//    }
+    
     @PostMapping
-    public ResponseEntity<GenCliente> createCliente(@RequestBody GenCliente cliente) {
+    public ResponseEntity<?> createCliente(@RequestBody GenCliente cliente) {
         try {
+            // Validación simple (puedes agregar más validaciones según tu lógica)
+            if (cliente.getCodigo() <= 0 || cliente.getSucursal() < 0) {
+                return ResponseEntity.badRequest().body("El código y la sucursal deben ser valores positivos.");
+            }
+
+            // Crear cliente
             GenCliente nuevoCliente = genClienteService.createCliente(cliente);
             return new ResponseEntity<>(nuevoCliente, HttpStatus.CREATED);
         } catch (RuntimeException e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            // Manejo de excepciones específicas
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            // Manejo de cualquier otro error inesperado
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error inesperado: " + e.getMessage());
         }
     }
 
+    
     // Actualizar un cliente existente
     @PutMapping("/{id}")
     public ResponseEntity<GenCliente> updateCliente(@PathVariable Integer id, @RequestBody GenCliente clienteDetails) {

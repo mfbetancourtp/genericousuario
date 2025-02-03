@@ -4,36 +4,16 @@ import java.io.Serializable;
 import java.util.Objects;
 
 public class Entid4114Id implements Serializable {
-
     private Short codigo;
     private Short sucursal;
 
-    public Entid4114Id() {
-    }
+    public Entid4114Id() {}
 
     public Entid4114Id(Short codigo, Short sucursal) {
         this.codigo = codigo;
         this.sucursal = sucursal;
     }
 
-    // Getters y Setters
-    public Short getCodigo() {
-        return codigo;
-    }
-
-    public void setCodigo(Short codigo) {
-        this.codigo = codigo;
-    }
-
-    public Short getSucursal() {
-        return sucursal;
-    }
-
-    public void setSucursal(Short sucursal) {
-        this.sucursal = sucursal;
-    }
-
-    // Equals y HashCode
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -19,4 +19,5 @@ public interface GenClienteRepository extends JpaRepository<GenCliente, Integer>
 
     // Buscar cliente por código y sucursal
     Optional<GenCliente> findByCodigoAndSucursal(short codigo, short sucursal);
+    
 }
