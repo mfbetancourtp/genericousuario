@@ -11,7 +11,7 @@ public class GenUsuarioDto implements Serializable {
 	private String usuarioLogin;
 	private String nombre;
 	private String apellidos;
-	private String estado;
+	private char estado;
 	private String correo;
 	private String contacto;
 	private String documento;
@@ -52,12 +52,15 @@ public class GenUsuarioDto implements Serializable {
 	public void setApellidos(String apellidos) {
 		this.apellidos = apellidos;
 	}
+	
+	
 
-	public String getEstado() {
+
+	public char getEstado() {
 		return estado;
 	}
 
-	public void setEstado(String estado) {
+	public void setEstado(char estado) {
 		this.estado = estado;
 	}
 

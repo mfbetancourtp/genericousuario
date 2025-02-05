@@ -6,5 +6,6 @@ import org.springframework.stereotype.Repository;
 import com.inco.model.GenPerfil;
 
 @Repository
-public interface PerfilRepository extends JpaRepository<GenPerfil, Integer> {
+public interface GenPerfilRepository extends JpaRepository<GenPerfil, Integer> {
+    GenPerfil findByNombre(String nombre);
 }

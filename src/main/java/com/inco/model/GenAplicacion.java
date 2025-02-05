@@ -2,6 +2,7 @@ package com.inco.model;
 
 import java.io.Serializable;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,45 +17,48 @@ import jakarta.persistence.Table;
  * 
  */
 @Entity
-@Table(name = "gen_aplicacion", schema = "sicu", catalog = "sicu")
+@Table(name = "gen_aplicacion", schema = "informix", catalog = "sicu")
 @NamedQueries({
-    @NamedQuery(name = "GenAplicacion.findAll", query = "SELECT g FROM GenAplicacion g"),
-    @NamedQuery(name = "GenAplicacion.findByName", query = "SELECT g FROM GenAplicacion g WHERE g.nombre = ?1")
+    @NamedQuery(name = "GenAplicacion.findAll", query = "SELECT a FROM GenAplicacion a"),
+    @NamedQuery(name = "GenAplicacion.findByName", query = "SELECT a FROM GenAplicacion a WHERE a.nombre = :nombre")
 })
 public class GenAplicacion implements Serializable {
     private static final long serialVersionUID = 1L;
-
+    
     @Id
     @SequenceGenerator(name = "gen_aplicacion_seq_generator", sequenceName = "gen_aplicacion_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "gen_aplicacion_seq_generator")
     private int id;
 
+    @Column(name = "nombre", nullable = false)
     private String nombre;
 
     public GenAplicacion() {
     }
 
-    public int getId() {
-        return this.id;
-    }
+	public int getId() {
+		return id;
+	}
 
-    public void setId(int id) {
-        this.id = id;
-    }
+	public void setId(int id) {
+		this.id = id;
+	}
 
-    public String getNombre() {
-        return this.nombre;
-    }
+	public String getNombre() {
+		return nombre;
+	}
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+	public void setNombre(String nombre) {
+		this.nombre = nombre;
+	}
 
-    @Override
-    public String toString() {
-        return "GenAplicacion{" +
-                "id=" + id +
-                ", nombre='" + nombre + '\'' +
-                '}';
-    }
+	@Override
+	public String toString() {
+		return "GenAplicacion [id=" + id + ", nombre=" + nombre + "]";
+	}
+    
+    
+
+
+  
 }

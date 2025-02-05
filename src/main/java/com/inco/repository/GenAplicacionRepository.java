@@ -6,5 +6,6 @@ import org.springframework.stereotype.Repository;
 import com.inco.model.GenAplicacion;
 
 @Repository
-public interface AplicacionRepository extends JpaRepository<GenAplicacion, Integer> {
+public interface GenAplicacionRepository extends JpaRepository<GenAplicacion, Integer> {
+    GenAplicacion findByNombre(String nombre);
 }

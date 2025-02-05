@@ -6,14 +6,17 @@ import java.io.Serializable;
 
 @Entity
 @Table(name = "gen_usuario", schema = "informix", catalog = "sicu")
+@NamedQueries({
+    @NamedQuery(name = "GenUsuario.findAll", query = "SELECT u FROM GenUsuario u"),
+    @NamedQuery(name = "GenUsuario.findByLogin", query = "SELECT u FROM GenUsuario u WHERE u.usuarioLogin = :usuarioLogin")
+})
 public class GenUsuario implements Serializable {
 
     private static final long serialVersionUID = 1L;
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
-    
+
     @Column(name = "usuario_login", unique = true, nullable = false)
     private String usuarioLogin;
 
@@ -23,7 +26,7 @@ public class GenUsuario implements Serializable {
     @Column(name = "apellidos", nullable = false)
     private String apellidos;
 
-    @ManyToOne(optional = false) // Esto indica que no puede ser nulo
+    @ManyToOne(optional = false)
     @JoinColumn(name = "cliente", nullable = false)
     private GenCliente cliente;
 
@@ -112,4 +115,5 @@ public class GenUsuario implements Serializable {
 	}
     
     
+
 }

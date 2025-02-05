@@ -2,6 +2,7 @@ package com.inco.model;
 
 import java.io.Serializable;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -16,56 +17,53 @@ import jakarta.persistence.Table;
  * 
  */
 @Entity
-@Table(name = "gen_perfil", schema = "sicu", catalog = "sicu")
+@Table(name = "gen_perfil", schema = "informix", catalog = "sicu")
 @NamedQueries({
-    @NamedQuery(name = "GenPerfil.findAll", query = "SELECT g FROM GenPerfil g"),
-    @NamedQuery(name = "GenPerfil.findByName", query = "SELECT g FROM GenPerfil g WHERE g.nombre = ?1")
+    @NamedQuery(name = "GenPerfil.findAll", query = "SELECT p FROM GenPerfil p"),
+    @NamedQuery(name = "GenPerfil.findByName", query = "SELECT p FROM GenPerfil p WHERE p.nombre = :nombre")
 })
 public class GenPerfil implements Serializable {
     private static final long serialVersionUID = 1L;
-
     @Id
     @SequenceGenerator(name = "gen_perfil_seq_generator", sequenceName = "gen_perfil_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "gen_perfil_seq_generator")
     private int id;
 
+    @Column(name = "nombre", nullable = false)
     private String nombre;
 
+    @Column(name = "descripcion", nullable = false)
     private String descripcion;
-
+    
     public GenPerfil() {
     }
 
-    public int getId() {
-        return this.id;
-    }
 
-    public void setId(int id) {
-        this.id = id;
-    }
+	public int getId() {
+		return id;
+	}
 
-    public String getNombre() {
-        return this.nombre;
-    }
+	public void setId(int id) {
+		this.id = id;
+	}
 
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
+	public String getNombre() {
+		return nombre;
+	}
 
-    public String getDescripcion() {
-        return this.descripcion;
-    }
+	public void setNombre(String nombre) {
+		this.nombre = nombre;
+	}
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
+	public String getDescripcion() {
+		return descripcion;
+	}
 
-    @Override
-    public String toString() {
-        return "GenPerfil{" +
-                "id=" + id +
-                ", nombre='" + nombre + '\'' +
-                ", descripcion='" + descripcion + '\'' +
-                '}';
-    }
+	public void setDescripcion(String descripcion) {
+		this.descripcion = descripcion;
+	}
+
+  
+    
+
 }

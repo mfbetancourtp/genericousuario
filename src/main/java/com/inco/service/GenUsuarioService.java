@@ -6,83 +6,90 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.inco.dto.GenUsuarioDto;
+import com.inco.mapper.GenAplicacionMapper;
+import com.inco.mapper.GenClienteMapper;
+import com.inco.mapper.GenPerfilMapper;
+import com.inco.mapper.GenPerfilUsuarioMapper;
 import com.inco.mapper.GenUsuarioMapper;
 import com.inco.model.GenCliente;
 import com.inco.model.GenUsuario;
+import com.inco.repository.Entid4114Repository;
+import com.inco.repository.GenAplicacionRepository;
 import com.inco.repository.GenClienteRepository;
+import com.inco.repository.GenPerfilRepository;
+import com.inco.repository.GenPerfilUsuarioRepository;
 import com.inco.repository.GenUsuarioRepository;
 
 @Service
 public class GenUsuarioService {
+	
+    @Autowired
+    private GenAplicacionRepository aplicacionRepository;
 
     @Autowired
-    private GenUsuarioRepository genUsuarioRepository;
+    private GenPerfilRepository perfilRepository;
 
     @Autowired
-    private GenClienteRepository genClienteRepository;
+    private GenPerfilUsuarioRepository perfilUsuarioRepository;
 
     @Autowired
-    private GenUsuarioMapper genUsuarioMapper;
+    private GenClienteRepository clienteRepository;
 
-    // Obtener todos los usuarios
-    public List<GenUsuarioDto> getAllUsuarios() {
-        List<GenUsuario> usuarios = genUsuarioRepository.findAll();
-        return genUsuarioMapper.toDtoList(usuarios);
-    }
+    @Autowired
+    private GenUsuarioRepository usuarioRepository;
 
-    // Obtener un usuario por ID
-    public GenUsuarioDto getUsuarioById(Integer id) {
-        GenUsuario usuario = genUsuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con el ID: " + id));
-        return genUsuarioMapper.toDto(usuario);
-    }
+    @Autowired
+    private Entid4114Repository entid4114Repository;
 
-    // Crear un usuario
-    public GenUsuarioDto createUsuario(GenUsuarioDto genUsuarioDto) {
-        // Validar que el cliente existe
-        GenCliente cliente = genClienteRepository.findById(genUsuarioDto.getClienteId())
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con el ID: " + genUsuarioDto.getClienteId()));
+    @Autowired
+    private GenAplicacionMapper aplicacionMapper;
 
-        // Mapear DTO a entidad
-        GenUsuario genUsuario = genUsuarioMapper.toEntity(genUsuarioDto);
-        genUsuario.setCliente(cliente);
+    @Autowired
+    private GenPerfilMapper perfilMapper;
 
-        // Guardar usuario
-        GenUsuario usuarioGuardado = genUsuarioRepository.save(genUsuario);
-        return genUsuarioMapper.toDto(usuarioGuardado);
-    }
+    @Autowired
+    private GenPerfilUsuarioMapper perfilUsuarioMapper;
 
-    // Actualizar un usuario existente
-    public GenUsuarioDto updateUsuario(Integer id, GenUsuarioDto genUsuarioDto) {
-        // Verificar si el usuario existe
-        GenUsuario usuarioExistente = genUsuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con el ID: " + id));
+    @Autowired
+    private GenClienteMapper clienteMapper;
 
-        // Validar que el cliente asociado existe
-        GenCliente cliente = genClienteRepository.findById(genUsuarioDto.getClienteId())
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con el ID: " + genUsuarioDto.getClienteId()));
+    @Autowired
+    private GenUsuarioMapper usuarioMapper;
+	
+	
+	
+	
+	    public GenUsuarioDto createUsuario(GenUsuarioDto dto) {
+	        GenCliente cliente = clienteRepository.findById(dto.getClienteId())
+	                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
-        // Actualizar los datos del usuario
-        usuarioExistente.setUsuarioLogin(genUsuarioDto.getUsuarioLogin());
-        usuarioExistente.setNombre(genUsuarioDto.getNombre());
-        usuarioExistente.setApellidos(genUsuarioDto.getApellidos());
-        usuarioExistente.setEstado(genUsuarioDto.getEstado().charAt(0)); // Convertir String a char
-        usuarioExistente.setCorreo(genUsuarioDto.getCorreo());
-        usuarioExistente.setContacto(genUsuarioDto.getContacto());
-        usuarioExistente.setDocumento(genUsuarioDto.getDocumento());
-        usuarioExistente.setCliente(cliente);
+	        GenUsuario usuario = usuarioMapper.toEntity(dto);
+	        usuario.setCliente(cliente);
 
-        // Guardar usuario actualizado
-        GenUsuario usuarioActualizado = genUsuarioRepository.save(usuarioExistente);
-        return genUsuarioMapper.toDto(usuarioActualizado);
-    }
+	        return usuarioMapper.toDto(usuarioRepository.save(usuario));
+	    }
 
-    // Eliminar un usuario por ID
-    public boolean deleteUsuario(Integer id) {
-        if (!genUsuarioRepository.existsById(id)) {
-            return false;
-        }
-        genUsuarioRepository.deleteById(id);
-        return true;
-    }
+	    public List<GenUsuarioDto> getAllUsuarios() {
+	        return usuarioMapper.toDtoList(usuarioRepository.findAll());
+	    }
+
+	    public GenUsuarioDto updateUsuario(Integer id, GenUsuarioDto dto) {
+	        GenUsuario usuario = usuarioRepository.findById(id)
+	                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+	        usuario.setUsuarioLogin(dto.getUsuarioLogin());
+	        usuario.setNombre(dto.getNombre());
+	        usuario.setApellidos(dto.getApellidos());
+	        usuario.setEstado(dto.getEstado());
+	        usuario.setCorreo(dto.getCorreo());
+	        usuario.setContacto(dto.getContacto());
+	        usuario.setDocumento(dto.getDocumento());
+
+	        return usuarioMapper.toDto(usuarioRepository.save(usuario));
+	    }
+
+	    public void deleteUsuario(Integer id) {
+	        usuarioRepository.deleteById(id);
+	    }
+ 
 }

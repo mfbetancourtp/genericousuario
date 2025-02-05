@@ -10,14 +10,5 @@ import com.inco.model.GenCliente;
 
 @Repository
 public interface GenClienteRepository extends JpaRepository<GenCliente, Integer> {
-
-    // Buscar clientes por nombre
-    List<GenCliente> findByNombre(String nombre);
-
-    // Buscar clientes por estado (Activo/Inactivo)
-    List<GenCliente> findByEstado(char estado);
-
-    // Buscar cliente por código y sucursal
-    Optional<GenCliente> findByCodigoAndSucursal(short codigo, short sucursal);
-    
+    GenCliente findByCodigoAndSucursal(Short codigo, Short sucursal);
 }

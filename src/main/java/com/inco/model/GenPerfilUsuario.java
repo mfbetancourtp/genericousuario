@@ -8,67 +8,72 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 
 /**
  * The persistent class for the gen_perfil_usuario database table.
  */
 @Entity
+@Table(name = "gen_perfil_usuario", schema = "informix", catalog = "sicu")
 public class GenPerfilUsuario implements Serializable {
-	private static final long serialVersionUID = 1L;
 
-	@Id
-	@SequenceGenerator(name="gen_perfil_usuario_seq_generator", sequenceName="sicu:informix.gen_perfil_usuario_seq", allocationSize = 1)
-	@GeneratedValue(strategy=GenerationType.SEQUENCE, generator="gen_perfil_usuario_seq_generator")
-	private int id;
+    private static final long serialVersionUID = 1L;
 
-	// bi-directional many-to-one association to GenPerfil
-	@ManyToOne
-	@JoinColumn(name="id_perfil")
-	private GenPerfil perfil;
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "gen_perfil_usuario_seq_generator")
+    @SequenceGenerator(name = "gen_perfil_usuario_seq_generator", sequenceName = "gen_perfil_usuario_seq", allocationSize = 1)
+    private Integer id;
 
-	// bi-directional many-to-one association to GenUsuario
-	@ManyToOne
-	@JoinColumn(name="id_usuario")
-	private GenUsuario usuario;
+    @ManyToOne
+    @JoinColumn(name = "id_perfil", referencedColumnName = "id", nullable = false)
+    private GenPerfil perfil;
 
-	// bi-directional many-to-one association to GenAplicacion
-	@ManyToOne
-	@JoinColumn(name="id_aplicacion")
-	private GenAplicacion aplicacion;
+    @ManyToOne
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id", nullable = false)
+    private GenUsuario usuario;
 
-	public GenPerfilUsuario() {
-	}
+    @ManyToOne
+    @JoinColumn(name = "id_aplicacion", referencedColumnName = "id", nullable = false)
+    private GenAplicacion aplicacion;
 
-	public int getId() {
-		return this.id;
-	}
+    // Getters y Setters
+    public Integer getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	public GenPerfil getPerfil() {
-		return this.perfil;
-	}
+    public GenPerfil getPerfil() {
+        return perfil;
+    }
 
-	public void setPerfil(GenPerfil perfil) {
-		this.perfil = perfil;
-	}
+    public void setPerfil(GenPerfil perfil) {
+        this.perfil = perfil;
+    }
 
-	public GenUsuario getUsuario() {
-		return this.usuario;
-	}
+    public GenUsuario getUsuario() {
+        return usuario;
+    }
 
-	public void setUsuario(GenUsuario usuario) {
-		this.usuario = usuario;
-	}
+    public void setUsuario(GenUsuario usuario) {
+        this.usuario = usuario;
+    }
 
-	public GenAplicacion getAplicacion() {
-		return this.aplicacion;
-	}
+    public GenAplicacion getAplicacion() {
+        return aplicacion;
+    }
 
-	public void setAplicacion(GenAplicacion aplicacion) {
-		this.aplicacion = aplicacion;
-	}
+    public void setAplicacion(GenAplicacion aplicacion) {
+        this.aplicacion = aplicacion;
+    }
+
+    @Override
+    public String toString() {
+        return "GenPerfilUsuario [id=" + id + ", perfil=" + perfil + ", usuario=" + usuario + ", aplicacion=" + aplicacion + "]";
+    }
 }

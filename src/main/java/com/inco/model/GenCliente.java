@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 
 /**
@@ -18,6 +20,10 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "gen_cliente", schema = "informix", catalog = "sicu")
+@NamedQueries({
+    @NamedQuery(name = "GenCliente.findAll", query = "SELECT c FROM GenCliente c"),
+    @NamedQuery(name = "GenCliente.findByCodigoAndSucursal", query = "SELECT c FROM GenCliente c WHERE c.codigo = :codigo AND c.sucursal = :sucursal")
+})
 public class GenCliente implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -41,6 +47,7 @@ public class GenCliente implements Serializable {
     @Column(name = "estado", nullable = false, length = 1)
     private char estado;
 
+    // Relación con Entid4114
     @ManyToOne
     @JoinColumns({
         @JoinColumn(name = "codigo", referencedColumnName = "codigo", insertable = false, updatable = false),
@@ -103,8 +110,12 @@ public class GenCliente implements Serializable {
 	public void setEntid4114(Entid4114 entid4114) {
 		this.entid4114 = entid4114;
 	}
-    
-    
+
+	@Override
+	public String toString() {
+		return "GenCliente [id=" + id + ", nombre=" + nombre + ", codigo=" + codigo + ", sucursal=" + sucursal
+				+ ", tipo=" + tipo + ", estado=" + estado + ", entid4114=" + entid4114 + "]";
+	}
     
 
     

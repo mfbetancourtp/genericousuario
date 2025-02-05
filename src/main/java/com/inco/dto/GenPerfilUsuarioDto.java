@@ -5,41 +5,39 @@ import java.io.Serializable;
 public class GenPerfilUsuarioDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	private int id;
-	private GenPerfilDto perfil;       // Cambiar a GenPerfilDto
-	private GenUsuarioDto usuario;     // Cambiar a GenUsuarioDto
-	private GenAplicacionDto aplicacion; // Cambiar a GenAplicacionDto
-
-	// Getters y Setters
-	public int getId() {
+    private Integer id;
+    private Integer idPerfil;       // ID del perfil
+    private Integer idUsuario;      // ID del usuario
+    private Integer idAplicacion;   // ID de la aplicación
+	public Integer getId() {
 		return id;
 	}
-
-	public void setId(int id) {
+	public void setId(Integer id) {
 		this.id = id;
 	}
-
-	public GenPerfilDto getPerfil() {
-		return perfil;
+	public Integer getIdPerfil() {
+		return idPerfil;
 	}
-
-	public void setPerfil(GenPerfilDto perfil) {
-		this.perfil = perfil;
+	public void setIdPerfil(Integer idPerfil) {
+		this.idPerfil = idPerfil;
 	}
-
-	public GenUsuarioDto getUsuario() {
-		return usuario;
+	public Integer getIdUsuario() {
+		return idUsuario;
 	}
-
-	public void setUsuario(GenUsuarioDto usuario) {
-		this.usuario = usuario;
+	public void setIdUsuario(Integer idUsuario) {
+		this.idUsuario = idUsuario;
 	}
-
-	public GenAplicacionDto getAplicacion() {
-		return aplicacion;
+	public Integer getIdAplicacion() {
+		return idAplicacion;
 	}
-
-	public void setAplicacion(GenAplicacionDto aplicacion) {
-		this.aplicacion = aplicacion;
+	public void setIdAplicacion(Integer idAplicacion) {
+		this.idAplicacion = idAplicacion;
 	}
+	@Override
+	public String toString() {
+		return "GenPerfilUsuarioDto [id=" + id + ", idPerfil=" + idPerfil + ", idUsuario=" + idUsuario
+				+ ", idAplicacion=" + idAplicacion + "]";
+	}
+    
+    
 }
