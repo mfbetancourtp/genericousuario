@@ -1,6 +1,7 @@
 package com.inco.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -77,6 +78,27 @@ public class GenPerfilUsuarioService {
     public List<GenPerfilUsuarioDto> getAllPerfilUsuarios() {
         return perfilUsuarioMapper.toDtoList(perfilUsuarioRepository.findAll());
     }
+    
+    public GenPerfilUsuarioDto updatePerfilUsuario(Integer id, GenPerfilUsuarioDto perfilUsuarioDto) {
+        Optional<GenPerfilUsuario> existingPerfilUsuarioOpt = perfilUsuarioRepository.findById(id);
+        
+        if (existingPerfilUsuarioOpt.isPresent()) {
+            GenPerfilUsuario existingPerfilUsuario = existingPerfilUsuarioOpt.get();
+            
+            // Actualizar los campos relevantes
+            existingPerfilUsuario.setPerfil(perfilUsuarioMapper.toEntity(perfilUsuarioDto).getPerfil());
+            existingPerfilUsuario.setUsuario(perfilUsuarioMapper.toEntity(perfilUsuarioDto).getUsuario());
+            existingPerfilUsuario.setAplicacion(perfilUsuarioMapper.toEntity(perfilUsuarioDto).getAplicacion());
+
+            // Guardar la entidad actualizada
+            GenPerfilUsuario updatedPerfilUsuario = perfilUsuarioRepository.save(existingPerfilUsuario);
+            
+            return perfilUsuarioMapper.toDto(updatedPerfilUsuario);
+        } else {
+            throw new RuntimeException("Perfil de usuario con ID " + id + " no encontrado.");
+        }
+    }
+
 
     public void deletePerfilUsuario(Integer id) {
         perfilUsuarioRepository.deleteById(id);
