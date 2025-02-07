@@ -6,38 +6,42 @@ public class GenPerfilUsuarioDto implements Serializable {
 	private static final long serialVersionUID = 1L;
 
     private Integer id;
-    private Integer idPerfil;       // ID del perfil
-    private Integer idUsuario;      // ID del usuario
-    private Integer idAplicacion;   // ID de la aplicación
+    private GenPerfilDto idPerfil;       // ID del perfil
+    private GenUsuarioDto idUsuario;      // ID del usuario
+    private GenAplicacionDto idAplicacion;
 	public Integer getId() {
 		return id;
 	}
 	public void setId(Integer id) {
 		this.id = id;
 	}
-	public Integer getIdPerfil() {
+	public GenPerfilDto getIdPerfil() {
 		return idPerfil;
 	}
-	public void setIdPerfil(Integer idPerfil) {
+	public void setIdPerfil(GenPerfilDto idPerfil) {
 		this.idPerfil = idPerfil;
 	}
-	public Integer getIdUsuario() {
+	public GenUsuarioDto getIdUsuario() {
 		return idUsuario;
 	}
-	public void setIdUsuario(Integer idUsuario) {
+	public void setIdUsuario(GenUsuarioDto idUsuario) {
 		this.idUsuario = idUsuario;
 	}
-	public Integer getIdAplicacion() {
+	public GenAplicacionDto getIdAplicacion() {
 		return idAplicacion;
 	}
-	public void setIdAplicacion(Integer idAplicacion) {
+	public void setIdAplicacion(GenAplicacionDto idAplicacion) {
 		this.idAplicacion = idAplicacion;
 	}
 	@Override
 	public String toString() {
 		return "GenPerfilUsuarioDto [id=" + id + ", idPerfil=" + idPerfil + ", idUsuario=" + idUsuario
 				+ ", idAplicacion=" + idAplicacion + "]";
-	}
+	}  
+    
+    
+
+
     
     
 }

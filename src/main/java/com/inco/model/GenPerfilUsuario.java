@@ -28,15 +28,15 @@ public class GenPerfilUsuario implements Serializable {
     private Integer id;
 
     @ManyToOne
-    @JoinColumn(name = "id_perfil", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "id_perfil")
     private GenPerfil perfil;
 
     @ManyToOne
-    @JoinColumn(name = "id_usuario", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "id_usuario")
     private GenUsuario usuario;
 
     @ManyToOne
-    @JoinColumn(name = "id_aplicacion", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "id_aplicacion")
     private GenAplicacion aplicacion;
 
     // Getters y Setters
