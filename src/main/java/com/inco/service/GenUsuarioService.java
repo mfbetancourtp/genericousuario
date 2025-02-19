@@ -3,6 +3,9 @@ package com.inco.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.inco.dto.GenUsuarioDto;
@@ -71,6 +74,30 @@ public class GenUsuarioService {
 
 	    public List<GenUsuarioDto> getAllUsuarios() {
 	        return usuarioMapper.toDtoList(usuarioRepository.findAll());
+	    }
+	    
+//	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size){
+//	    	PageRequest request = PageRequest.of(page,size, Sort.by(Sort.Direction.ASC,"usuario"));
+//	    	Page<GenUsuario> usuarios = usuarioRepository.findAll(request);
+//	    	return  usuarios.map(usuarioMapper::toDto);
+//	    }
+//	    
+	    
+	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size) {
+	        if (page < 0 || size <= 0) {
+	            throw new IllegalArgumentException("Los valores de página y tamaño deben ser mayores que 0");
+	        }
+
+	        // Ordenar por "usuarioLogin" en lugar de "usuario"
+	        PageRequest request = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "usuarioLogin"));
+
+	        Page<GenUsuario> usuarios = usuarioRepository.findAll(request);
+
+	        if (usuarios == null || usuarios.isEmpty()) {
+	            throw new RuntimeException("No se encontraron usuarios en la base de datos.");
+	        }
+
+	        return usuarios.map(usuarioMapper::toDto);
 	    }
 
 	    public GenUsuarioDto updateUsuario(Integer id, GenUsuarioDto dto) {

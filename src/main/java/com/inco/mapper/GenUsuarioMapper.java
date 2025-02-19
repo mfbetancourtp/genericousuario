@@ -22,4 +22,6 @@ public interface GenUsuarioMapper {
 
     List<GenUsuarioDto> toDtoList(List<GenUsuario> entities);
     List<GenUsuario> toEntityList(List<GenUsuarioDto> dtos);
+    
+    
 }
