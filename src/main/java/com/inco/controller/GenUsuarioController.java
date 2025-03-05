@@ -45,18 +45,18 @@ public class GenUsuarioController {
 		}
     }
 
-    @PostMapping
-    public GenUsuarioDto create(@RequestBody GenUsuarioDto dto) {
-        return genUsuarioService.createUsuario(dto);
-    }
+//    @PostMapping
+//    public GenUsuarioDto create(@RequestBody GenUsuarioDto dto) {
+//        return genUsuarioService.createUsuario(dto);
+//    }
 
-    @PutMapping("/{id}")
-    public GenUsuarioDto update(@PathVariable Integer id, @RequestBody GenUsuarioDto dto) {
-        return genUsuarioService.updateUsuario(id, dto);
-    }
-
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Integer id) {
-        genUsuarioService.deleteUsuario(id);
-    }
+//    @PutMapping("/{id}")
+//    public GenUsuarioDto update(@PathVariable Integer id, @RequestBody GenUsuarioDto dto) {
+//        return genUsuarioService.updateUsuario(id, dto);
+//    }
+//
+//    @DeleteMapping("/{id}")
+//    public void delete(@PathVariable Integer id) {
+//        genUsuarioService.deleteUsuario(id);
+//    }
 }

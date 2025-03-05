@@ -62,18 +62,18 @@ public class GenUsuarioService {
 	
 	
 	
-	    public GenUsuarioDto createUsuario(GenUsuarioDto dto) {
-	        GenCliente cliente = clienteRepository.findById(dto.getClienteId())
-	                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-
-	        GenUsuario usuario = usuarioMapper.toEntity(dto);
-	        usuario.setCliente(cliente);
-
-	        return usuarioMapper.toDto(usuarioRepository.save(usuario));
-	    }
+//	    public GenUsuarioDto createUsuario(GenUsuarioDto dto) {
+//	        GenCliente cliente = clienteRepository.findById(dto.getClienteId())
+//	                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+//
+//	        GenUsuario usuario = usuarioMapper.toEntity(dto);
+//	        usuario.setCliente(cliente);
+//
+//	        return usuarioMapper.toDto(usuarioRepository.save(usuario));
+//	    }
 
 	    public List<GenUsuarioDto> getAllUsuarios() {
-	        return usuarioMapper.toDtoList(usuarioRepository.findAll());
+	        return usuarioMapper.toListDto(usuarioRepository.findAll());
 	    }
 	    
 //	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size){
@@ -83,40 +83,45 @@ public class GenUsuarioService {
 //	    }
 //	    
 	    
+//	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size) {
+//	        if (page < 0 || size <= 0) {
+//	            throw new IllegalArgumentException("Los valores de página y tamaño deben ser mayores que 0");
+//	        }
+//	        PageRequest request = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "usuarioLogin"));
+//	        Page<GenUsuario> usuarios = usuarioRepository.findAll(request);
+//	        if (usuarios == null || usuarios.isEmpty()) {
+//	            throw new RuntimeException("No se encontraron usuarios en la base de datos.");
+//	        }
+//	        return usuarios.map(usuarioMapper::toDto);
+//	    }
+	    
 	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size) {
-	        if (page < 0 || size <= 0) {
-	            throw new IllegalArgumentException("Los valores de página y tamaño deben ser mayores que 0");
-	        }
-
-	        // Ordenar por "usuarioLogin" en lugar de "usuario"
 	        PageRequest request = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "usuarioLogin"));
-
-	        Page<GenUsuario> usuarios = usuarioRepository.findAll(request);
-
-	        if (usuarios == null || usuarios.isEmpty()) {
-	            throw new RuntimeException("No se encontraron usuarios en la base de datos.");
-	        }
-
-	        return usuarios.map(usuarioMapper::toDto);
+	        
+	        // Llamamos al nuevo método en el repositorio
+	        Page<GenUsuario> usuarios = usuarioRepository.findAllWithCliente(request);
+	        
+	        // Convertimos los usuarios a DTOs
+	        return usuarios.map(usuarioMapper::mapDto);
 	    }
 
-	    public GenUsuarioDto updateUsuario(Integer id, GenUsuarioDto dto) {
-	        GenUsuario usuario = usuarioRepository.findById(id)
-	                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-
-	        usuario.setUsuarioLogin(dto.getUsuarioLogin());
-	        usuario.setNombre(dto.getNombre());
-	        usuario.setApellidos(dto.getApellidos());
-	        usuario.setEstado(dto.getEstado());
-	        usuario.setCorreo(dto.getCorreo());
-	        usuario.setContacto(dto.getContacto());
-	        usuario.setDocumento(dto.getDocumento());
-
-	        return usuarioMapper.toDto(usuarioRepository.save(usuario));
-	    }
-
-	    public void deleteUsuario(Integer id) {
-	        usuarioRepository.deleteById(id);
-	    }
+//	    public GenUsuarioDto updateUsuario(Integer id, GenUsuarioDto dto) {
+//	        GenUsuario usuario = usuarioRepository.findById(id)
+//	                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+//
+//	        usuario.setUsuarioLogin(dto.getUsuarioLogin());
+//	        usuario.setNombre(dto.getNombre());
+//	        usuario.setApellidos(dto.getApellidos());
+//	        usuario.setEstado(dto.getEstado());
+//	        usuario.setCorreo(dto.getCorreo());
+//	        usuario.setContacto(dto.getContacto());
+//	        usuario.setDocumento(dto.getDocumento());
+//
+//	        return usuarioMapper.toDto(usuarioRepository.save(usuario));
+//	    }
+//
+//	    public void deleteUsuario(Integer id) {
+//	        usuarioRepository.deleteById(id);
+//	    }
  
 }
