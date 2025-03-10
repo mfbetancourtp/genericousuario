@@ -19,6 +19,11 @@ public class Entid4114Service {
 
     @Autowired
     private Entid4114Mapper entid4114Mapper;
+    @Autowired
+    public Entid4114Service(Entid4114Repository entid4114Repository, Entid4114Mapper entid4114Mapper) {
+        this.entid4114Repository = entid4114Repository;
+        this.entid4114Mapper = entid4114Mapper;
+    }
 
     // Obtener todos los registros
     public List<Entid4114Dto> getAllEntid4114() {

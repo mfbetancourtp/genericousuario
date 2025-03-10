@@ -19,4 +19,8 @@ public interface GenUsuarioMapper {
 	List<GenUsuarioDto> toListDto(List<GenUsuario> usuario);
 	
 	List<GenUsuario> toListModel(List<GenUsuarioDto> users);
+	
+	GenUsuario mapModelConClave (GenUsuarioDto usuario);
+	
+	
 }

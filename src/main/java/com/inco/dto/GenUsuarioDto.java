@@ -7,7 +7,7 @@ public class GenUsuarioDto implements Serializable {
 
 
 
-	private Long id;
+	private Integer id;
 	private String usuarioLogin;
 	private String nombre;
 	private String apellidos;
@@ -21,16 +21,18 @@ public class GenUsuarioDto implements Serializable {
 	//getters y setters
 
 
-	public Long getId() {
-		return id;
-	}
 
-	public void setId(Long id) {
-		this.id = id;
-	}
 
 	public String getUsuarioLogin() {
 		return usuarioLogin;
+	}
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
 	}
 
 	public void setUsuarioLogin(String usuarioLogin) {

@@ -1,6 +1,8 @@
 package com.inco.service;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -8,13 +10,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import com.arq.inco.core.ArqIncoException;
+import com.arq.inco.core.ExceptionType;
 import com.inco.dto.GenUsuarioDto;
 import com.inco.mapper.GenAplicacionMapper;
 import com.inco.mapper.GenClienteMapper;
 import com.inco.mapper.GenPerfilMapper;
 import com.inco.mapper.GenPerfilUsuarioMapper;
 import com.inco.mapper.GenUsuarioMapper;
-import com.inco.model.GenCliente;
 import com.inco.model.GenUsuario;
 import com.inco.repository.Entid4114Repository;
 import com.inco.repository.GenAplicacionRepository;
@@ -22,6 +25,7 @@ import com.inco.repository.GenClienteRepository;
 import com.inco.repository.GenPerfilRepository;
 import com.inco.repository.GenPerfilUsuarioRepository;
 import com.inco.repository.GenUsuarioRepository;
+import com.inco.util.enums.MensajesErrorEnum;
 
 @Service
 public class GenUsuarioService {
@@ -104,6 +108,24 @@ public class GenUsuarioService {
 	        // Convertimos los usuarios a DTOs
 	        return usuarios.map(usuarioMapper::mapDto);
 	    }
+	    
+	    
+	    
+		public GenUsuarioDto createUsuario(GenUsuarioDto usuario) {
+			GenUsuario newUsuario = usuarioMapper.mapModelConClave(usuario);
+			// Validacion de preexistencia de usuario
+			Optional<GenUsuario> usuarioExistente = usuarioRepository.findByUsuarioLoginAndDocumento(newUsuario.getUsuarioLogin(),
+				newUsuario.getDocumento());
+			if (usuarioExistente.isPresent()) {
+				throw new ArqIncoException(ExceptionType.CONFLICT,
+						MensajesErrorEnum.MSG_ERR_USUARIO_EXISTENTE.getMensaje());
+			} else {
+//				newUsuario.setEstado(true);
+				return usuarioMapper.mapDto(usuarioRepository.save(newUsuario));
+			}
+		}
+	    
+	    
 
 //	    public GenUsuarioDto updateUsuario(Integer id, GenUsuarioDto dto) {
 //	        GenUsuario usuario = usuarioRepository.findById(id)

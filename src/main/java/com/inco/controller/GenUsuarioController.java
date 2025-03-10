@@ -44,6 +44,12 @@ public class GenUsuarioController {
 
 		}
     }
+    
+	@PostMapping("/create")
+	public ResponseEntity<GenUsuarioDto> createUsuario(@RequestBody GenUsuarioDto usuario)throws ArqIncoException{
+		GenUsuarioDto newUsuario=genUsuarioService.createUsuario(usuario);
+		return new ResponseEntity<GenUsuarioDto>(newUsuario,HttpStatus.CREATED);
+	}
 
 //    @PostMapping
 //    public GenUsuarioDto create(@RequestBody GenUsuarioDto dto) {
