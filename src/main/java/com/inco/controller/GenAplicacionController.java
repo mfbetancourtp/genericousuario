@@ -22,7 +22,7 @@ public class GenAplicacionController {
     @Autowired
     private GenAplicacionService genAplicacionService;
 
-    @GetMapping
+    @GetMapping("/todas")
     public List<GenAplicacionDto> getAll() {
         return genAplicacionService.getAllAplicaciones();
     }
