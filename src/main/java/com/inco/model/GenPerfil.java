@@ -27,9 +27,9 @@ public class GenPerfil implements Serializable {
     @Id
     @SequenceGenerator(name = "gen_perfil_seq_generator", sequenceName = "gen_perfil_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "gen_perfil_seq_generator")
-    private int id;
+    private Integer id; 
 
-    @Column(name = "nombre", nullable = false)
+    @Column(name = "nombre", nullable = false, unique = true)
     private String nombre;
 
     @Column(name = "descripcion", nullable = false)

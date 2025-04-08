@@ -7,6 +7,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import com.arq.inco.core.ArqIncoException;
+import com.arq.inco.core.ExceptionType;
 import com.inco.dto.GenPerfilDto;
 import com.inco.mapper.GenAplicacionMapper;
 import com.inco.mapper.GenClienteMapper;
@@ -56,33 +58,51 @@ public class GenPerfilService {
 
     @Autowired
     private GenUsuarioMapper usuarioMapper;
-	
     public GenPerfilDto createPerfil(GenPerfilDto dto) {
+        String nombreNormalizado = dto.getNombre().trim().toUpperCase();
+
+        int duplicados = perfilRepository.countByNombre(nombreNormalizado);
+        if (duplicados > 0) {
+            throw new ArqIncoException(ExceptionType.CONFLICT, "Ya existe un perfil con ese nombre.");
+        }
+
+        dto.setNombre(nombreNormalizado);
         GenPerfil perfil = perfilMapper.toEntity(dto);
         return perfilMapper.toDto(perfilRepository.save(perfil));
     }
-    
+    // ✅ Actualizar perfil con validación de duplicados
+    public GenPerfilDto updatePerfil(Integer id, GenPerfilDto dto) {
+        GenPerfil perfil = perfilRepository.findById(id)
+            .orElseThrow(() -> new ArqIncoException(ExceptionType.NO_CONTENT, "Perfil no encontrado"));
+
+        String nombreNormalizado = dto.getNombre().trim().toUpperCase();
+
+        int duplicados = perfilRepository.countByNombreExcluyendoId(nombreNormalizado, id);
+        if (duplicados > 0) {
+            throw new ArqIncoException(ExceptionType.CONFLICT, "Ya existe otro perfil con ese nombre.");
+        }
+
+        perfil.setNombre(nombreNormalizado);
+        perfil.setDescripcion(dto.getDescripcion());
+
+        return perfilMapper.toDto(perfilRepository.save(perfil));
+    }
+
+
+    // ✅ Obtener todos los perfiles paginados
     public Page<GenPerfilDto> getAllPerfilesPaginado(Integer page, Integer size) {
         PageRequest request = PageRequest.of(page, size);
         Page<GenPerfil> perfiles = perfilRepository.findAll(request);
         return perfiles.map(perfilMapper::toDto);
     }
 
+    // ✅ Obtener todos los perfiles sin paginación
     public List<GenPerfilDto> getAllPerfiles() {
         return perfilMapper.toDtoList(perfilRepository.findAll());
     }
 
-    public GenPerfilDto updatePerfil(Integer id, GenPerfilDto dto) {
-        GenPerfil perfil = perfilRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Perfil no encontrado"));
-        perfil.setNombre(dto.getNombre());
-        perfil.setDescripcion(dto.getDescripcion());
-        return perfilMapper.toDto(perfilRepository.save(perfil));
-    }
-
+    // ✅ Eliminar perfil
     public void deletePerfil(Integer id) {
         perfilRepository.deleteById(id);
     }
-
-
 }

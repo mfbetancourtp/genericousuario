@@ -52,9 +52,10 @@ public class GenPerfilController {
         return genPerfilService.createPerfil(dto);
     }
 
-    @PutMapping("/{id}")
-    public GenPerfilDto update(@PathVariable Integer id, @RequestBody GenPerfilDto dto) {
-        return genPerfilService.updatePerfil(id, dto);
+    @PutMapping("/update")
+    public ResponseEntity<GenPerfilDto> updatePerfil(@RequestBody GenPerfilDto perfil) {
+        GenPerfilDto perfilActualizado = genPerfilService.updatePerfil(perfil.getId(), perfil);
+        return new ResponseEntity<>(perfilActualizado, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
