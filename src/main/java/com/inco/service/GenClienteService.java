@@ -3,6 +3,9 @@ package com.inco.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.inco.dto.GenClienteDto;
@@ -21,6 +24,12 @@ public class GenClienteService {
 
     public List<GenClienteDto> getAllClientes() {
         return genClienteMapper.toDtoList(genClienteRepository.findAll());
+    }
+
+    // 🔁 Servicio paginado
+    public Page<GenClienteDto> getAllClientesPaginado(Integer page, Integer size) {
+        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "nombre"));
+        return genClienteRepository.findAll(pageable).map(genClienteMapper::toDto);
     }
 
     public GenClienteDto getClienteById(Integer id) {
