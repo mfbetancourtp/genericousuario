@@ -15,7 +15,7 @@ public class GenUsuarioDto implements Serializable {
 	private String correo;
 	private String contacto;
 	private String documento;
-//	private Integer clienteId; // Cambia de Long a Integer
+	private Integer clienteId; // Cambia de Long a Integer
 	private GenClienteDto cliente;
 
 	//getters y setters
@@ -96,6 +96,14 @@ public class GenUsuarioDto implements Serializable {
 
 	public void setCliente(GenClienteDto cliente) {
 		this.cliente = cliente;
+	}
+
+	public Integer getClienteId() {
+		return clienteId;
+	}
+
+	public void setClienteId(Integer clienteId) {
+		this.clienteId = clienteId;
 	}
 	
 	

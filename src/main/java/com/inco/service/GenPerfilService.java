@@ -3,6 +3,8 @@ package com.inco.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import com.inco.dto.GenPerfilDto;
@@ -58,6 +60,12 @@ public class GenPerfilService {
     public GenPerfilDto createPerfil(GenPerfilDto dto) {
         GenPerfil perfil = perfilMapper.toEntity(dto);
         return perfilMapper.toDto(perfilRepository.save(perfil));
+    }
+    
+    public Page<GenPerfilDto> getAllPerfilesPaginado(Integer page, Integer size) {
+        PageRequest request = PageRequest.of(page, size);
+        Page<GenPerfil> perfiles = perfilRepository.findAll(request);
+        return perfiles.map(perfilMapper::toDto);
     }
 
     public List<GenPerfilDto> getAllPerfiles() {

@@ -1,6 +1,5 @@
 package com.inco.service;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +17,7 @@ import com.inco.mapper.GenClienteMapper;
 import com.inco.mapper.GenPerfilMapper;
 import com.inco.mapper.GenPerfilUsuarioMapper;
 import com.inco.mapper.GenUsuarioMapper;
+import com.inco.model.GenCliente;
 import com.inco.model.GenUsuario;
 import com.inco.repository.Entid4114Repository;
 import com.inco.repository.GenAplicacionRepository;
@@ -111,20 +111,49 @@ public class GenUsuarioService {
 	    
 	    
 	    
-		public GenUsuarioDto createUsuario(GenUsuarioDto usuario) {
-			GenUsuario newUsuario = usuarioMapper.mapModelConClave(usuario);
-			// Validacion de preexistencia de usuario
-			Optional<GenUsuario> usuarioExistente = usuarioRepository.findByUsuarioLoginAndDocumento(newUsuario.getUsuarioLogin(),
-				newUsuario.getDocumento());
-			if (usuarioExistente.isPresent()) {
-				throw new ArqIncoException(ExceptionType.CONFLICT,
-						MensajesErrorEnum.MSG_ERR_USUARIO_EXISTENTE.getMensaje());
-			} else {
-//				newUsuario.setEstado(true);
-				return usuarioMapper.mapDto(usuarioRepository.save(newUsuario));
-			}
-		}
+	    public GenUsuarioDto createUsuario(GenUsuarioDto usuarioDto) {
+	        // Buscar cliente por ID enviado
+	        GenCliente cliente = clienteRepository.findById(usuarioDto.getClienteId())
+	            .orElseThrow(() -> new ArqIncoException(ExceptionType.NOT_FOUND, "Cliente no encontrado"));
+
+	        GenUsuario newUsuario = usuarioMapper.mapModelConClave(usuarioDto);
+	        newUsuario.setCliente(cliente); // << aquí le asignas el cliente
+
+	        // Validación
+	        Optional<GenUsuario> usuarioExistente = usuarioRepository.findByUsuarioLoginAndDocumento(
+	            newUsuario.getUsuarioLogin(), newUsuario.getDocumento());
+
+	        if (usuarioExistente.isPresent()) {
+	            throw new ArqIncoException(ExceptionType.CONFLICT,
+	                    MensajesErrorEnum.MSG_ERR_USUARIO_EXISTENTE.getMensaje());
+	        }
+
+	        return usuarioMapper.mapDto(usuarioRepository.save(newUsuario));
+	    }
+
+		
+	    public GenUsuarioDto updateUsuario(GenUsuarioDto usuarioDto) {
+	        GenUsuario usuarioActual = usuarioRepository.findById(usuarioDto.getId())
+	            .orElseThrow(() -> new ArqIncoException(ExceptionType.NO_CONTENT,
+	                MensajesErrorEnum.MSG_ERR_NO_REGISTRO_ASOCIADO.getMensaje()));
+
+	        GenCliente cliente = clienteRepository.findById(usuarioDto.getClienteId())
+	            .orElseThrow(() -> new ArqIncoException(ExceptionType.NOT_FOUND, "Cliente no encontrado"));
+
+	        usuarioActual.setNombre(usuarioDto.getNombre());
+	        usuarioActual.setUsuarioLogin(usuarioDto.getUsuarioLogin());
+	        usuarioActual.setApellidos(usuarioDto.getApellidos());
+	        usuarioActual.setContacto(usuarioDto.getContacto());
+	        usuarioActual.setDocumento(usuarioDto.getDocumento());
+	        usuarioActual.setCorreo(usuarioDto.getCorreo());
+	        usuarioActual.setEstado(usuarioDto.getEstado());
+	        usuarioActual.setCliente(cliente); // << importante
+
+	        return usuarioMapper.mapDto(usuarioRepository.save(usuarioActual));
+	    }
 	    
+		
+		
 	    
 
 //	    public GenUsuarioDto updateUsuario(Integer id, GenUsuarioDto dto) {

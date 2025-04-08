@@ -32,24 +32,52 @@ public class GenUsuarioController {
         return genUsuarioService.getAllUsuarios();
     }
     
+//    @GetMapping("/pages")
+//    public ResponseEntity<Page<GenUsuarioDto>> getPaginacionUsuarios(@RequestParam Integer page, @RequestParam Integer size )throws ArqIncoException{
+//    	System.out.println("LLegue");
+//    	Page<GenUsuarioDto> genUsuario = genUsuarioService.getAllPaginacion(page, size);
+//    	if (genUsuario.isEmpty()) {
+//    		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+//    		
+//    	}else {
+//    		return new ResponseEntity<Page<GenUsuarioDto>>(genUsuario,HttpStatus.OK);
+//
+//		}
+//    }
+    
     @GetMapping("/pages")
-    public ResponseEntity<Page<GenUsuarioDto>> getPaginacionUsuarios(@RequestParam Integer page, @RequestParam Integer size )throws ArqIncoException{
-    	System.out.println("LLegue");
-    	Page<GenUsuarioDto> genUsuario = genUsuarioService.getAllPaginacion(page, size);
-    	if (genUsuario.isEmpty()) {
-    		return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-    		
-    	}else {
-    		return new ResponseEntity<Page<GenUsuarioDto>>(genUsuario,HttpStatus.OK);
+    public ResponseEntity<Page<GenUsuarioDto>> getPaginacionUsuarios(
+            @RequestParam Integer page,
+            @RequestParam Integer size) throws ArqIncoException {
+    	System.out.println("hehehehe");
 
-		}
+        Page<GenUsuarioDto> genUsuario = genUsuarioService.getAllPaginacion(page, size);
+
+        if (genUsuario.isEmpty()) {
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } else {
+            return new ResponseEntity<>(genUsuario, HttpStatus.OK); // <<< Esta línea devuelve el Page con todo
+        }
     }
     
 	@PostMapping("/create")
 	public ResponseEntity<GenUsuarioDto> createUsuario(@RequestBody GenUsuarioDto usuario)throws ArqIncoException{
+		System.out.println("create");
 		GenUsuarioDto newUsuario=genUsuarioService.createUsuario(usuario);
 		return new ResponseEntity<GenUsuarioDto>(newUsuario,HttpStatus.CREATED);
 	}
+	
+	@PutMapping("/update")
+	public ResponseEntity<GenUsuarioDto> updateUsuario(@RequestBody GenUsuarioDto usuario){
+		GenUsuarioDto usuarioActualizado=genUsuarioService.updateUsuario(usuario);
+		return new ResponseEntity<GenUsuarioDto>(usuarioActualizado,HttpStatus.OK);
+	}
+	
+	
+	
+	
+	
+	
 
 //    @PostMapping
 //    public GenUsuarioDto create(@RequestBody GenUsuarioDto dto) {
