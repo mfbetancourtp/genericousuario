@@ -3,6 +3,7 @@ package com.inco.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -16,17 +17,20 @@ import com.inco.repository.GenClienteRepository;
 @Service
 public class GenClienteService {
 
-    @Autowired
-    private GenClienteRepository genClienteRepository;
+    private final GenClienteRepository genClienteRepository;
+    private final GenClienteMapper genClienteMapper;
 
-    @Autowired
-    private GenClienteMapper genClienteMapper;
+    // ✅ Constructor con inyección explícita del mapper decorador
+    public GenClienteService(GenClienteRepository genClienteRepository,
+                             @Qualifier("genClienteMapperDecorator") GenClienteMapper genClienteMapper) {
+        this.genClienteRepository = genClienteRepository;
+        this.genClienteMapper = genClienteMapper;
+    }
 
     public List<GenClienteDto> getAllClientes() {
         return genClienteMapper.toDtoList(genClienteRepository.findAll());
     }
 
-    // 🔁 Servicio paginado
     public Page<GenClienteDto> getAllClientesPaginado(Integer page, Integer size) {
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "nombre"));
         return genClienteRepository.findAll(pageable).map(genClienteMapper::toDto);

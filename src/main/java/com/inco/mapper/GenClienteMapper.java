@@ -13,7 +13,7 @@ public interface GenClienteMapper {
     GenClienteDto toDto(GenCliente genCliente);
 
     GenCliente toEntity(GenClienteDto genClienteDto);
-
+//prueba 
     List<GenClienteDto> toDtoList(List<GenCliente> genClientes);
 
     List<GenCliente> toEntityList(List<GenClienteDto> genClienteDtos);

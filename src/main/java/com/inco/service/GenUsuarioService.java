@@ -114,7 +114,7 @@ public class GenUsuarioService {
 	    public GenUsuarioDto createUsuario(GenUsuarioDto usuarioDto) {
 	        // Buscar cliente por ID enviado
 	        GenCliente cliente = clienteRepository.findById(usuarioDto.getClienteId())
-	            .orElseThrow(() -> new ArqIncoException(ExceptionType.NOT_FOUND, "Cliente no encontrado"));
+	            .orElseThrow(() -> new ArqIncoException(ExceptionType.NO_CONTENT, "Cliente no encontrado"));
 
 	        GenUsuario newUsuario = usuarioMapper.mapModelConClave(usuarioDto);
 	        newUsuario.setCliente(cliente); // << aquí le asignas el cliente
@@ -138,7 +138,7 @@ public class GenUsuarioService {
 	                MensajesErrorEnum.MSG_ERR_NO_REGISTRO_ASOCIADO.getMensaje()));
 
 	        GenCliente cliente = clienteRepository.findById(usuarioDto.getClienteId())
-	            .orElseThrow(() -> new ArqIncoException(ExceptionType.NOT_FOUND, "Cliente no encontrado"));
+	            .orElseThrow(() -> new ArqIncoException(ExceptionType.NO_CONTENT, "Cliente no encontrado"));
 
 	        usuarioActual.setNombre(usuarioDto.getNombre());
 	        usuarioActual.setUsuarioLogin(usuarioDto.getUsuarioLogin());

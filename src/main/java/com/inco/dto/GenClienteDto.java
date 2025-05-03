@@ -12,7 +12,12 @@ public class GenClienteDto implements Serializable {
     private short sucursal;
     private char tipo;
     private char estado;
-    private Entid4114Dto entid4114;
+	private String nombreEntidad;
+	private String direccionEntidad;
+	private String telefonoEntidad;
+	private String siglaEntidad;
+
+	private Entid4114Dto entid4114;
     
 	public int getId() {
 		return id;
@@ -55,6 +60,30 @@ public class GenClienteDto implements Serializable {
 	}
 	public void setEntid4114(Entid4114Dto entid4114) {
 		this.entid4114 = entid4114;
+	}
+	public String getNombreEntidad() {
+		return nombreEntidad;
+	}
+	public void setNombreEntidad(String nombreEntidad) {
+		this.nombreEntidad = nombreEntidad;
+	}
+	public String getDireccionEntidad() {
+		return direccionEntidad;
+	}
+	public void setDireccionEntidad(String direccionEntidad) {
+		this.direccionEntidad = direccionEntidad;
+	}
+	public String getTelefonoEntidad() {
+		return telefonoEntidad;
+	}
+	public void setTelefonoEntidad(String telefonoEntidad) {
+		this.telefonoEntidad = telefonoEntidad;
+	}
+	public String getSiglaEntidad() {
+		return siglaEntidad;
+	}
+	public void setSiglaEntidad(String siglaEntidad) {
+		this.siglaEntidad = siglaEntidad;
 	}
     
     
