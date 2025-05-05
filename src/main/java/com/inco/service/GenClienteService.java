@@ -26,6 +26,11 @@ public class GenClienteService {
         this.genClienteRepository = genClienteRepository;
         this.genClienteMapper = genClienteMapper;
     }
+    public Page<GenClienteDto> filtrarPorNombre(String nombre, int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
+        return genClienteRepository.findByNombreContainingIgnoreCase(nombre, pageable)
+                .map(genClienteMapper::toDto);
+    }
 
     public List<GenClienteDto> getAllClientes() {
         return genClienteMapper.toDtoList(genClienteRepository.findAll());

@@ -1,8 +1,11 @@
-package com.inco.service;
-
-import java.util.List;
+	package com.inco.service;
+	
+	import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.inco.dto.GenPerfilUsuarioDto;
@@ -21,52 +24,57 @@ import com.inco.repository.GenClienteRepository;
 import com.inco.repository.GenPerfilRepository;
 import com.inco.repository.GenPerfilUsuarioRepository;
 import com.inco.repository.GenUsuarioRepository;
+	
 
 @Service
 public class GenPerfilUsuarioService {
-	
-    @Autowired
-    private GenAplicacionRepository aplicacionRepository;
 
-    @Autowired
-    private GenPerfilRepository perfilRepository;
+    @Autowired private GenAplicacionRepository aplicacionRepository;
+    @Autowired private GenPerfilRepository perfilRepository;
+    @Autowired private GenPerfilUsuarioRepository perfilUsuarioRepository;
+    @Autowired private GenClienteRepository clienteRepository;
+    @Autowired private GenUsuarioRepository usuarioRepository;
+    @Autowired private Entid4114Repository entid4114Repository;
 
-    @Autowired
-    private GenPerfilUsuarioRepository perfilUsuarioRepository;
+    @Autowired private GenAplicacionMapper aplicacionMapper;
+    @Autowired private GenPerfilMapper perfilMapper;
+    @Autowired private GenPerfilUsuarioMapper perfilUsuarioMapper;
+    @Autowired private GenClienteMapper clienteMapper;
+    @Autowired private GenUsuarioMapper usuarioMapper;
 
-    @Autowired
-    private GenClienteRepository clienteRepository;
+    public Page<GenPerfilUsuarioDto> getAllPerfilUsuariosPaginado(int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
+        Page<GenPerfilUsuario> entidades = perfilUsuarioRepository.findAllWithJoins(pageable);
+        return entidades.map(perfilUsuarioMapper::toDto);
+    }
 
-    @Autowired
-    private GenUsuarioRepository usuarioRepository;
+    public Page<GenPerfilUsuarioDto> filtrarPorUsuarioLogin(String login, int page, int size) {
+        PageRequest pageable = PageRequest.of(page, size);
+        return perfilUsuarioRepository.findAllWithJoins(pageable) // aún no filtra por login, puedes hacerlo luego
+                .map(perfilUsuarioMapper::toDto);
+    }
 
-    @Autowired
-    private Entid4114Repository entid4114Repository;
-
-    @Autowired
-    private GenAplicacionMapper aplicacionMapper;
-
-    @Autowired
-    private GenPerfilMapper perfilMapper;
-
-    @Autowired
-    private GenPerfilUsuarioMapper perfilUsuarioMapper;
-
-    @Autowired
-    private GenClienteMapper clienteMapper;
-
-    @Autowired
-    private GenUsuarioMapper usuarioMapper;
-	
     public GenPerfilUsuarioDto createPerfilUsuario(GenPerfilUsuarioDto dto) {
-        GenPerfil perfil = perfilRepository.findById(dto.getIdPerfil().getId())
-                .orElseThrow(() -> new RuntimeException("Perfil no encontrado con ID: " + dto.getIdPerfil().getId()));
+        Integer idUsuario = dto.getIdUsuario().getId();
+        Integer idPerfil = dto.getIdPerfil().getId();
+        Integer idAplicacion = dto.getIdAplicacion().getId();
 
-        GenUsuario usuario = usuarioRepository.findById(dto.getIdUsuario().getId().intValue())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: " + dto.getIdUsuario().getId()));
+        boolean yaExiste = perfilUsuarioRepository.existsByUsuario_IdAndPerfil_IdAndAplicacion_Id(
+            idUsuario, idPerfil, idAplicacion
+        );
 
-        GenAplicacion aplicacion = aplicacionRepository.findById(dto.getIdAplicacion().getId())
-                .orElseThrow(() -> new RuntimeException("Aplicación no encontrada con ID: " + dto.getIdAplicacion().getId()));
+        if (yaExiste) {
+            throw new RuntimeException("Ya existe una relación con el usuario, perfil y aplicación proporcionados.");
+        }
+
+        GenPerfil perfil = perfilRepository.findById(idPerfil)
+            .orElseThrow(() -> new RuntimeException("Perfil no encontrado"));
+
+        GenUsuario usuario = usuarioRepository.findById(idUsuario)
+            .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        GenAplicacion aplicacion = aplicacionRepository.findById(idAplicacion)
+            .orElseThrow(() -> new RuntimeException("Aplicación no encontrada"));
 
         GenPerfilUsuario perfilUsuario = new GenPerfilUsuario();
         perfilUsuario.setPerfil(perfil);
@@ -76,44 +84,36 @@ public class GenPerfilUsuarioService {
         return perfilUsuarioMapper.toDto(perfilUsuarioRepository.save(perfilUsuario));
     }
 
-    /**
-     * Obtener todos los perfiles de usuario
-     */
-    public List<GenPerfilUsuarioDto> getAllPerfilUsuarios() {
-        return perfilUsuarioMapper.toDtoList(perfilUsuarioRepository.findAll());
+    public boolean existeRelacion(Integer idUsuario, Integer idPerfil, Integer idAplicacion) {
+        return perfilUsuarioRepository.existsByUsuario_IdAndPerfil_IdAndAplicacion_Id(idUsuario, idPerfil, idAplicacion);
     }
 
-    /**
-     * Actualizar un perfil de usuario
-     */
-    public GenPerfilUsuarioDto updatePerfilUsuario(Integer id, GenPerfilUsuarioDto perfilUsuarioDto) {
-        GenPerfilUsuario existingPerfilUsuario = perfilUsuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Perfil de usuario con ID " + id + " no encontrado."));
+    public GenPerfilUsuarioDto updatePerfilUsuario(Integer id, GenPerfilUsuarioDto dto) {
+        GenPerfilUsuario existente = perfilUsuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("No encontrado"));
 
-        GenPerfil perfil = perfilRepository.findById(perfilUsuarioDto.getIdPerfil().getId())
-                .orElseThrow(() -> new RuntimeException("Perfil no encontrado con ID: " + perfilUsuarioDto.getIdPerfil().getId()));
+        GenPerfil perfil = perfilRepository.findById(dto.getIdPerfil().getId())
+                .orElseThrow(() -> new RuntimeException("Perfil no encontrado"));
+        GenUsuario usuario = usuarioRepository.findById(dto.getIdUsuario().getId().intValue())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        GenAplicacion aplicacion = aplicacionRepository.findById(dto.getIdAplicacion().getId())
+                .orElseThrow(() -> new RuntimeException("Aplicación no encontrada"));
 
-        GenUsuario usuario = usuarioRepository.findById(perfilUsuarioDto.getIdUsuario().getId().intValue())
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado con ID: " + perfilUsuarioDto.getIdUsuario().getId()));
+        existente.setPerfil(perfil);
+        existente.setUsuario(usuario);
+        existente.setAplicacion(aplicacion);
 
-        GenAplicacion aplicacion = aplicacionRepository.findById(perfilUsuarioDto.getIdAplicacion().getId())
-                .orElseThrow(() -> new RuntimeException("Aplicación no encontrada con ID: " + perfilUsuarioDto.getIdAplicacion().getId()));
-
-        existingPerfilUsuario.setPerfil(perfil);
-        existingPerfilUsuario.setUsuario(usuario);
-        existingPerfilUsuario.setAplicacion(aplicacion);
-
-        GenPerfilUsuario updatedPerfilUsuario = perfilUsuarioRepository.save(existingPerfilUsuario);
-        return perfilUsuarioMapper.toDto(updatedPerfilUsuario);
+        return perfilUsuarioMapper.toDto(perfilUsuarioRepository.save(existente));
     }
 
-    /**
-     * Eliminar un perfil de usuario
-     */
     public void deletePerfilUsuario(Integer id) {
         if (!perfilUsuarioRepository.existsById(id)) {
-            throw new RuntimeException("Perfil de usuario con ID " + id + " no encontrado.");
+            throw new RuntimeException("No existe el registro");
         }
         perfilUsuarioRepository.deleteById(id);
+    }
+
+    public List<GenPerfilUsuarioDto> getAllPerfilUsuarios() {
+        return perfilUsuarioMapper.toDtoList(perfilUsuarioRepository.findAll());
     }
 }

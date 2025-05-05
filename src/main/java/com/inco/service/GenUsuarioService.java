@@ -77,7 +77,7 @@ public class GenUsuarioService {
 //	    }
 
 	    public List<GenUsuarioDto> getAllUsuarios() {
-	        return usuarioMapper.toListDto(usuarioRepository.findAll());
+	        return usuarioMapper.toDtoList(usuarioRepository.findAll());
 	    }
 	    
 //	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size){

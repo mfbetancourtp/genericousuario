@@ -36,6 +36,18 @@ public class GenClienteController {
         }
         return new ResponseEntity<>(clientes, HttpStatus.OK);
     }
+    
+    
+    @GetMapping("/filtrar")
+    public ResponseEntity<Page<GenClienteDto>> filtrarClientesPorNombre(
+            @RequestParam String nombre,
+            @RequestParam Integer page,
+            @RequestParam Integer size) {
+        Page<GenClienteDto> clientes = genClienteService.filtrarPorNombre(nombre, page, size);
+        return ResponseEntity.ok(clientes);
+    }
+    
+    
 	    // 🔁 Crear cliente
 	    @PostMapping("/create")
 	    public ResponseEntity<GenClienteDto> createCliente(@RequestBody GenClienteDto dto) {
