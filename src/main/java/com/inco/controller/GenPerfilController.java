@@ -62,4 +62,6 @@ public class GenPerfilController {
     public void delete(@PathVariable Integer id) {
         genPerfilService.deletePerfil(id);
     }
+
+
 }

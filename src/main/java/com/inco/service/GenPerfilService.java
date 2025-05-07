@@ -100,6 +100,8 @@ public class GenPerfilService {
     public List<GenPerfilDto> getAllPerfiles() {
         return perfilMapper.toDtoList(perfilRepository.findAll());
     }
+    
+    
 
     // ✅ Eliminar perfil
     public void deletePerfil(Integer id) {
