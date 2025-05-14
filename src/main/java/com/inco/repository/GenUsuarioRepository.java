@@ -1,5 +1,6 @@
 package com.inco.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -19,5 +20,8 @@ public interface GenUsuarioRepository extends JpaRepository<GenUsuario, Integer>
 	Page<GenUsuario> findAllWithCliente(Pageable pageable);
 	@Query("SELECT u FROM GenUsuario u WHERE u.usuarioLogin = :usuarioLogin AND u.documento = :documento")
 	Optional<GenUsuario> findByUsuarioLoginAndDocumento(@Param("usuarioLogin") String usuarioLogin, @Param("documento") String documento);	
+	
+	List<GenUsuario> findByUsuario(String usuario);
+
 	
 }

@@ -1,10 +1,6 @@
 package com.inco.mapper;
 
-import java.util.List;
-
 import org.mapstruct.Mapper;
-import org.mapstruct.factory.Mappers;
-
 import com.inco.dto.Entid4114Dto;
 import com.inco.model.Entid4114;
 
