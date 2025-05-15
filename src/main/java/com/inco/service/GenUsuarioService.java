@@ -129,11 +129,11 @@ public class GenUsuarioService {
 	    
 		
 		
-		public List<GenUsuarioDto> getUsuario(String usuario) {
-			List<GenUsuario> recursos = usuarioRepository.findByUsuario(usuario);
-			return usuarioMapper.toDtoList(recursos);
-		}
-
+	    public List<GenUsuarioDto> getUsuario(String usuarioLogin) {
+	    	GenUsuario recurso = usuarioRepository.findByUsuarioLogin(usuarioLogin);
+	    	if (recurso == null) return List.of();
+	    	return List.of(usuarioMapper.mapDto(recurso));
+	    }
 
  
 }

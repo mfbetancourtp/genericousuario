@@ -21,7 +21,6 @@ public interface GenUsuarioRepository extends JpaRepository<GenUsuario, Integer>
 	@Query("SELECT u FROM GenUsuario u WHERE u.usuarioLogin = :usuarioLogin AND u.documento = :documento")
 	Optional<GenUsuario> findByUsuarioLoginAndDocumento(@Param("usuarioLogin") String usuarioLogin, @Param("documento") String documento);	
 	
-	List<GenUsuario> findByUsuario(String usuario);
 
 	
 }
