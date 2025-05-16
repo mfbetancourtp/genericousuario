@@ -9,6 +9,8 @@ import org.springframework.stereotype.Repository;
 
 import com.inco.model.GenPermisoPerfil;
 
+import jakarta.transaction.Transactional;
+
 @Repository
 public interface GenPermisoPerfilRepository extends JpaRepository<GenPermisoPerfil, Integer> {
 
@@ -16,4 +18,8 @@ public interface GenPermisoPerfilRepository extends JpaRepository<GenPermisoPerf
     List<String> findPermisosByPerfilAndAplicacion(@Param("idPerfil") Integer idPerfil, @Param("idAplicacion") Integer idAplicacion);
 
     void deleteByIdPerfilAndIdAplicacion(Integer idPerfil, Integer idAplicacion);
+    
+    @Transactional
+    void deleteByIdPerfil(Integer idPerfil);
+
 }
