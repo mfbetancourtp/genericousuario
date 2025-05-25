@@ -35,8 +35,7 @@ public class Entid4114Service {
     public Page<Entid4114Dto> getEntidadesFiltradas(String nombre, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         return entid4114Repository
-                .findByNombreContainingIgnoreCaseAndCodigoLessThanAndSucursalAndEstado(
-                    nombre, (short) 211, (short) 0, "A", pageable)
+                .findByNombreWithExceptions(nombre, pageable)
                 .map(entid4114Mapper::toDto);
     }
     public Page<Entid4114Dto> getAll(Pageable pageable) {
