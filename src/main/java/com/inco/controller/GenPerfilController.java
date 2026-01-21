@@ -36,20 +36,31 @@ public class GenPerfilController {
     @GetMapping("/pages")
     public ResponseEntity<Page<GenPerfilDto>> getAllPerfiles(
             @RequestParam Integer page,
-            @RequestParam Integer size) throws ArqIncoException {
+            @RequestParam Integer size,
+            @RequestParam(required = false) String aplicacion) throws ArqIncoException { // Nuevo param
 
-        Page<GenPerfilDto> perfiles = genPerfilService.getAllPerfilesPaginado(page, size);
+        // Pasamos la aplicación al servicio
+        Page<GenPerfilDto> perfiles = genPerfilService.getAllPerfilesPaginado(page, size, aplicacion);
 
         if (perfiles.isEmpty()) {
-            throw new ArqIncoException(ExceptionType.NO_CONTENT);
+            // Si quieres retornar 204 No Content si está vacío:
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT); 
+            // O si prefieres retornar un page vacío con 200 OK (mejor para tablas vacías):
+            // return new ResponseEntity<>(perfiles, HttpStatus.OK);
         } else {
             return new ResponseEntity<>(perfiles, HttpStatus.OK);
         }
     }
 
     @PostMapping
-    public GenPerfilDto create(@RequestBody GenPerfilDto dto) {
-        return genPerfilService.createPerfil(dto);
+    public ResponseEntity<GenPerfilDto> create(
+            @RequestBody GenPerfilDto dto,
+            @RequestParam(required = false) String aplicacion) { // <--- ⚠️ ESTO ES LO QUE FALTA
+        
+        // Tienes que pasar 'aplicacion' al servicio
+        GenPerfilDto nuevo = genPerfilService.createPerfil(dto, aplicacion);
+        
+        return new ResponseEntity<>(nuevo, HttpStatus.CREATED);
     }
 
     @PutMapping("/update")

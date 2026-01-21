@@ -74,16 +74,25 @@ public class GenUsuarioService {
 	    
 
 	    
-	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size) {
+	    public Page<GenUsuarioDto> getAllPaginacion(Integer page, Integer size, String aplicacion) {
+	        // Mantenemos el ordenamiento por usuarioLogin
 	        PageRequest request = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "usuarioLogin"));
 	        
-	        // Llamamos al nuevo método en el repositorio
-	        Page<GenUsuario> usuarios = usuarioRepository.findAllWithCliente(request);
+	        Page<GenUsuario> usuarios;
+
+	        // Validamos si nos están enviando el nombre de la aplicación (Ej: "JUDICIALIZACION" o "INCOEXPLORER")
+	        if (aplicacion != null && !aplicacion.isEmpty()) {
+	            // Lógica nueva: Busca solo usuarios asociados a esa APP
+	            // Nota: Asegúrate de haber agregado 'findByAplicacion' en tu Repository como vimos en el paso anterior
+	            usuarios = usuarioRepository.findByAplicacion(aplicacion, request);
+	        } else {
+	            // Lógica antigua (Fallback): Si no envían app, trae todos (comportamiento por defecto)
+	            usuarios = usuarioRepository.findAllWithCliente(request);
+	        }
 	        
 	        // Convertimos los usuarios a DTOs
 	        return usuarios.map(usuarioMapper::mapDto);
 	    }
-	    
 	    
 	    
 	    public GenUsuarioDto createUsuario(GenUsuarioDto usuarioDto) {

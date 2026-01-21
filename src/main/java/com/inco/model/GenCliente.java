@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -46,6 +47,10 @@ public class GenCliente implements Serializable {
 
     @Column(name = "estado", nullable = false, length = 1)
     private char estado;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_aplicacion") // Debe coincidir con la columna que creaste en BD
+    private GenAplicacion aplicacion;
 
     // Relación con Entid4114
     @ManyToOne
@@ -109,6 +114,14 @@ public class GenCliente implements Serializable {
 
 	public void setEntid4114(Entid4114 entid4114) {
 		this.entid4114 = entid4114;
+	}
+
+	public GenAplicacion getAplicacion() {
+		return aplicacion;
+	}
+
+	public void setAplicacion(GenAplicacion aplicacion) {
+		this.aplicacion = aplicacion;
 	}
 
 	@Override

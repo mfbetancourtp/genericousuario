@@ -24,12 +24,15 @@ public class GenClienteController {
     @Autowired
     private GenClienteService genClienteService;
 
+    // ✅ MODIFICADO: Recibe 'aplicacion' para filtrar
     @GetMapping("/pages")
     public ResponseEntity<Page<GenClienteDto>> getClientesPaginados(
             @RequestParam Integer page,
-            @RequestParam Integer size) {
+            @RequestParam Integer size,
+            @RequestParam(required = false) String aplicacion) { // Param opcional
 
-        Page<GenClienteDto> clientes = genClienteService.getAllClientesPaginado(page, size);
+        // Llama al servicio pasando la aplicación
+        Page<GenClienteDto> clientes = genClienteService.getAllClientesPaginado(page, size, aplicacion);
 
         if (clientes.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
@@ -48,24 +51,28 @@ public class GenClienteController {
     }
     
     
-	    // 🔁 Crear cliente
-	    @PostMapping("/create")
-	    public ResponseEntity<GenClienteDto> createCliente(@RequestBody GenClienteDto dto) {
-	        GenClienteDto nuevo = genClienteService.createCliente(dto);
-	        return new ResponseEntity<>(nuevo, HttpStatus.CREATED);
-	    }
-	
-	    // 🔁 Actualizar cliente
-	    @PutMapping("/update")
-	    public ResponseEntity<GenClienteDto> updateCliente(@RequestBody GenClienteDto dto) {
-	        GenClienteDto actualizado = genClienteService.updateCliente(dto.getId(), dto);
-	        return new ResponseEntity<>(actualizado, HttpStatus.OK);
-	    }
-	
-	    // 🔁 Eliminar cliente
-	    @DeleteMapping("/{id}")
-	    public void delete(@PathVariable Integer id) {
-	        genClienteService.deleteCliente(id);
-	    }
+    // ✅ MODIFICADO: Recibe 'aplicacion' para guardar el cliente con la marca correcta
+    @PostMapping("/create")
+    public ResponseEntity<GenClienteDto> createCliente(
+            @RequestBody GenClienteDto dto,
+            @RequestParam(required = false) String aplicacion) { // Param opcional
+        
+        // Llama al nuevo método del servicio que acepta la aplicación
+        GenClienteDto nuevo = genClienteService.createCliente(dto, aplicacion);
+        
+        return new ResponseEntity<>(nuevo, HttpStatus.CREATED);
+    }
+    
+    // El update usualmente no cambia la aplicación, pero podrías agregarlo si quisieras mover clientes.
+    // Por ahora lo dejamos igual.
+    @PutMapping("/update")
+    public ResponseEntity<GenClienteDto> updateCliente(@RequestBody GenClienteDto dto) {
+        GenClienteDto actualizado = genClienteService.updateCliente(dto.getId(), dto);
+        return new ResponseEntity<>(actualizado, HttpStatus.OK);
+    }
+    
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Integer id) {
+        genClienteService.deleteCliente(id);
+    }
 }
-

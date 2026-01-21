@@ -32,22 +32,21 @@ public class GenUsuarioController {
         return genUsuarioService.getAllUsuarios();
     }
     
-    
     @GetMapping("/pages")
     public ResponseEntity<Page<GenUsuarioDto>> getPaginacionUsuarios(
             @RequestParam Integer page,
-            @RequestParam Integer size) throws ArqIncoException {
-    	System.out.println("hehehehe");
+            @RequestParam Integer size,
+            @RequestParam(required = false) String aplicacion) throws ArqIncoException { // <--- Nuevo Param
 
-        Page<GenUsuarioDto> genUsuario = genUsuarioService.getAllPaginacion(page, size);
+        // Pasamos la variable 'aplicacion' al servicio
+        Page<GenUsuarioDto> genUsuario = genUsuarioService.getAllPaginacion(page, size, aplicacion);
 
         if (genUsuario.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         } else {
-            return new ResponseEntity<>(genUsuario, HttpStatus.OK); // <<< Esta línea devuelve el Page con todo
+            return new ResponseEntity<>(genUsuario, HttpStatus.OK);
         }
     }
-    
 	@PostMapping("/create")
 	public ResponseEntity<GenUsuarioDto> createUsuario(@RequestBody GenUsuarioDto usuario)throws ArqIncoException{
 		System.out.println("create");
