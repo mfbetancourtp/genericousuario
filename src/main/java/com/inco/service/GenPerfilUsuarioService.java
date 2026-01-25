@@ -42,10 +42,18 @@ public class GenPerfilUsuarioService {
     @Autowired private GenClienteMapper clienteMapper;
     @Autowired private GenUsuarioMapper usuarioMapper;
 
-    public Page<GenPerfilUsuarioDto> getAllPerfilUsuariosPaginado(int page, int size) {
+    public Page<GenPerfilUsuarioDto> getAllPerfilUsuariosPaginado(int page, int size, String aplicacionNombre) {
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "id"));
-        Page<GenPerfilUsuario> entidades = perfilUsuarioRepository.findAllWithJoins(pageable);
-        return entidades.map(perfilUsuarioMapper::toDto);
+        
+        // Si hay aplicación, usamos el filtro nuevo
+        if (aplicacionNombre != null && !aplicacionNombre.isEmpty()) {
+            return perfilUsuarioRepository.findByAplicacionNombre(aplicacionNombre, pageable)
+                    .map(perfilUsuarioMapper::toDto);
+        }
+
+        // Si no, comportamiento anterior
+        return perfilUsuarioRepository.findAllWithJoins(pageable)
+                .map(perfilUsuarioMapper::toDto);
     }
 
     public Page<GenPerfilUsuarioDto> filtrarPorUsuarioLogin(String login, int page, int size) {
@@ -54,18 +62,14 @@ public class GenPerfilUsuarioService {
                 .map(perfilUsuarioMapper::toDto);
     }
 
-    public GenPerfilUsuarioDto createPerfilUsuario(GenPerfilUsuarioDto dto) {
+public GenPerfilUsuarioDto createPerfilUsuario(GenPerfilUsuarioDto dto) {
         Integer idUsuario = dto.getIdUsuario().getId();
         Integer idPerfil = dto.getIdPerfil().getId();
-        Integer idAplicacion = dto.getIdAplicacion().getId();
+        Integer idAplicacion = dto.getIdAplicacion().getId(); // Asumiendo que viene del front
 
-        boolean yaExiste = perfilUsuarioRepository.existsByUsuario_IdAndPerfil_IdAndAplicacion_Id(
-            idUsuario, idPerfil, idAplicacion
-        );
-
-        if (yaExiste) {
-            throw new RuntimeException("Ya existe una relación con el usuario, perfil y aplicación proporcionados.");
-        }
+        // 1. Buscar entidades
+        GenAplicacion aplicacion = aplicacionRepository.findById(idAplicacion)
+            .orElseThrow(() -> new RuntimeException("Aplicación no encontrada"));
 
         GenPerfil perfil = perfilRepository.findById(idPerfil)
             .orElseThrow(() -> new RuntimeException("Perfil no encontrado"));
@@ -73,9 +77,23 @@ public class GenPerfilUsuarioService {
         GenUsuario usuario = usuarioRepository.findById(idUsuario)
             .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
 
-        GenAplicacion aplicacion = aplicacionRepository.findById(idAplicacion)
-            .orElseThrow(() -> new RuntimeException("Aplicación no encontrada"));
+        // 2. VALIDACIÓN DE CONSISTENCIA (NUEVO)
+        // Verificamos que el perfil que intentas asignar PERTENEZCA a la aplicación que indicas
+        if (perfil.getAplicacion() != null && perfil.getAplicacion().getId() != aplicacion.getId()) {
+            throw new RuntimeException("Error de Seguridad: El perfil '" + perfil.getNombre() + 
+                                     "' pertenece a otra aplicación, no a '" + aplicacion.getNombre() + "'.");
+        }
 
+        // 3. Validar si ya existe la relación
+        boolean yaExiste = perfilUsuarioRepository.existsByUsuario_IdAndPerfil_IdAndAplicacion_Id(
+            idUsuario, idPerfil, idAplicacion
+        );
+
+        if (yaExiste) {
+            throw new RuntimeException("El usuario ya tiene asignado este perfil en esta aplicación.");
+        }
+
+        // 4. Guardar
         GenPerfilUsuario perfilUsuario = new GenPerfilUsuario();
         perfilUsuario.setPerfil(perfil);
         perfilUsuario.setUsuario(usuario);
@@ -83,7 +101,6 @@ public class GenPerfilUsuarioService {
 
         return perfilUsuarioMapper.toDto(perfilUsuarioRepository.save(perfilUsuario));
     }
-
     public boolean existeRelacion(Integer idUsuario, Integer idPerfil, Integer idAplicacion) {
         return perfilUsuarioRepository.existsByUsuario_IdAndPerfil_IdAndAplicacion_Id(idUsuario, idPerfil, idAplicacion);
     }

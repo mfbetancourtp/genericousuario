@@ -1,7 +1,7 @@
 package com.inco.service;
 
 import java.util.List;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 
 import com.inco.dto.GenClienteDto;
 import com.inco.mapper.GenClienteMapper;
-import com.inco.model.GenAplicacion; // <--- IMPORTANTE
+import com.inco.model.GenAplicacion;
 import com.inco.model.GenCliente;
-import com.inco.repository.GenAplicacionRepository; // <--- IMPORTANTE
+import com.inco.repository.GenAplicacionRepository;
 import com.inco.repository.GenClienteRepository;
 
 @Service
@@ -20,90 +20,71 @@ public class GenClienteService {
 
     private final GenClienteRepository genClienteRepository;
     private final GenClienteMapper genClienteMapper;
-    // 1. Declaramos la variable del repositorio de aplicaciones
-    private final GenAplicacionRepository aplicacionRepository; 
+    private final GenAplicacionRepository aplicacionRepository;
 
-    // Constructor con inyección de dependencias
+    // Constructor
     public GenClienteService(GenClienteRepository genClienteRepository,
                              @Qualifier("genClienteMapperDecorator") GenClienteMapper genClienteMapper,
-                             GenAplicacionRepository aplicacionRepository) { // <--- 2. Lo agregamos aquí
+                             GenAplicacionRepository aplicacionRepository) {
         this.genClienteRepository = genClienteRepository;
         this.genClienteMapper = genClienteMapper;
-        this.aplicacionRepository = aplicacionRepository; // <--- 3. Lo asignamos aquí
+        this.aplicacionRepository = aplicacionRepository;
     }
 
-    // --- MÉTODOS ---
-
-    // Método Modificado para Crear con Aplicación
-    public GenClienteDto createCliente(GenClienteDto clienteDto, String nombreAplicacion) {
-        GenCliente cliente = genClienteMapper.toEntity(clienteDto);
-        
-        // Si nos envían una aplicación, la buscamos y la asignamos
-        if (nombreAplicacion != null && !nombreAplicacion.isEmpty()) {
-            // Buscamos la app por nombre. 
-            // Asegúrate de que GenAplicacionRepository tenga este método: findByNombre(String nombre)
-            GenAplicacion app = aplicacionRepository.findByNombre(nombreAplicacion);
-            
-            if (app != null) {
-                cliente.setAplicacion(app);
-            }
-        }
-
-        cliente = genClienteRepository.save(cliente);
-        return genClienteMapper.toDto(cliente);
-    }
-    
-    // Método anterior (sobrecarga) por si algo antiguo lo llama sin app
-    public GenClienteDto createCliente(GenClienteDto clienteDto) {
-        return createCliente(clienteDto, null);
-    }
-
-    // Método Modificado para Listar con Filtro
+    // ✅ MÉTODO CORREGIDO: Acepta 'aplicacionNombre'
     public Page<GenClienteDto> getAllClientesPaginado(Integer page, Integer size, String aplicacionNombre) {
+        // Ordenamos por nombre
         PageRequest pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "nombre"));
 
+        // Si viene la aplicación, filtramos
         if (aplicacionNombre != null && !aplicacionNombre.isEmpty()) {
             return genClienteRepository.findByAplicacionNombre(aplicacionNombre, pageable)
                     .map(genClienteMapper::toDto);
         }
+        
+        // Si no, devolvemos todos
         return genClienteRepository.findAll(pageable).map(genClienteMapper::toDto);
     }
 
-    // ... (El resto de tus métodos: updateCliente, deleteCliente, etc. quedan igual) ...
+    // ✅ MÉTODO DE CREACIÓN (Con soporte Multitenant)
+    public GenClienteDto createCliente(GenClienteDto clienteDto, String nombreAplicacion) {
+        GenCliente cliente = genClienteMapper.toEntity(clienteDto);
+        
+        if (nombreAplicacion != null && !nombreAplicacion.isEmpty()) {
+            GenAplicacion app = aplicacionRepository.findByNombre(nombreAplicacion);
+            if (app != null) {
+                cliente.setAplicacion(app);
+            }
+        }
+        cliente = genClienteRepository.save(cliente);
+        return genClienteMapper.toDto(cliente);
+    }
     
+    // Sobrecarga para compatibilidad (opcional)
+    public GenClienteDto createCliente(GenClienteDto clienteDto) {
+        return createCliente(clienteDto, null);
+    }
+
+    // Resto de métodos (update, delete, filtrarPorNombre)...
     public Page<GenClienteDto> filtrarPorNombre(String nombre, int page, int size) {
         PageRequest pageable = PageRequest.of(page, size);
         return genClienteRepository.findByNombreContainingIgnoreCase(nombre, pageable)
                 .map(genClienteMapper::toDto);
     }
 
-    public List<GenClienteDto> getAllClientes() {
-        return genClienteMapper.toDtoList(genClienteRepository.findAll());
-    }
-
-    public GenClienteDto getClienteById(Integer id) {
-        GenCliente cliente = genClienteRepository.findById(id)
+    public GenClienteDto updateCliente(Integer id, GenClienteDto dto) {
+        GenCliente existing = genClienteRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-        return genClienteMapper.toDto(cliente);
-    }
-
-    public GenClienteDto updateCliente(Integer id, GenClienteDto clienteDto) {
-        GenCliente existingCliente = genClienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-
-        existingCliente.setNombre(clienteDto.getNombre());
-        existingCliente.setCodigo(clienteDto.getCodigo());
-        existingCliente.setSucursal(clienteDto.getSucursal());
-        existingCliente.setTipo(clienteDto.getTipo());
-        existingCliente.setEstado(clienteDto.getEstado());
-
-        return genClienteMapper.toDto(genClienteRepository.save(existingCliente));
+        existing.setNombre(dto.getNombre());
+        existing.setCodigo(dto.getCodigo());
+        existing.setSucursal(dto.getSucursal());
+        existing.setTipo(dto.getTipo());
+        existing.setEstado(dto.getEstado());
+        // No actualizamos la aplicación aquí para no mover clientes accidentalmente
+        return genClienteMapper.toDto(genClienteRepository.save(existing));
     }
 
     public void deleteCliente(Integer id) {
-        if (!genClienteRepository.existsById(id)) {
-            throw new RuntimeException("Cliente no encontrado");
-        }
         genClienteRepository.deleteById(id);
     }
 }

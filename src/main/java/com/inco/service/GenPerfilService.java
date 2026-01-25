@@ -60,28 +60,34 @@ public class GenPerfilService {
 
     @Autowired
     private GenUsuarioMapper usuarioMapper;
-    public GenPerfilDto createPerfil(GenPerfilDto dto, String nombreAplicacion) {
+    
+public GenPerfilDto createPerfil(GenPerfilDto dto, String nombreAplicacion) {
         String nombreNormalizado = dto.getNombre().trim().toUpperCase();
 
-        int duplicados = perfilRepository.countByNombre(nombreNormalizado);
-        if (duplicados > 0) {
-            throw new ArqIncoException(ExceptionType.CONFLICT, "Ya existe un perfil con ese nombre.");
+        // 1. VALIDAR DUPLICADO POR APLICACIÓN
+        // Si no mandan aplicación, asumimos validación global o lanzamos error (depende tu lógica)
+        if (nombreAplicacion != null && !nombreAplicacion.isEmpty()) {
+            long duplicados = perfilRepository.countByNombreAndAplicacion(nombreNormalizado, nombreAplicacion);
+            if (duplicados > 0) {
+                throw new ArqIncoException(ExceptionType.CONFLICT, 
+                    "El perfil '" + nombreNormalizado + "' ya existe en la aplicación " + nombreAplicacion);
+            }
         }
 
         dto.setNombre(nombreNormalizado);
         GenPerfil perfil = perfilMapper.toEntity(dto);
 
-        // Si envían nombre de app, la buscamos y asignamos
+        // 2. ASIGNAR LA APLICACIÓN
         if (nombreAplicacion != null && !nombreAplicacion.isEmpty()) {
             GenAplicacion app = aplicacionRepository.findByNombre(nombreAplicacion);
-            if (app != null) {
-                perfil.setAplicacion(app);
+            if (app == null) {
+                throw new ArqIncoException(ExceptionType.NO_CONTENT, "La aplicación indicada no existe.");
             }
+            perfil.setAplicacion(app);
         }
 
         return perfilMapper.toDto(perfilRepository.save(perfil));
     }
-    
     public GenPerfilDto createPerfil(GenPerfilDto dto) {
         return createPerfil(dto, null); 
     }
@@ -91,10 +97,15 @@ public class GenPerfilService {
             .orElseThrow(() -> new ArqIncoException(ExceptionType.NO_CONTENT, "Perfil no encontrado"));
 
         String nombreNormalizado = dto.getNombre().trim().toUpperCase();
+        
+        // Obtenemos el nombre de la app actual del perfil para validar
+        String appNombre = (perfil.getAplicacion() != null) ? perfil.getAplicacion().getNombre() : null;
 
-        int duplicados = perfilRepository.countByNombreExcluyendoId(nombreNormalizado, id);
-        if (duplicados > 0) {
-            throw new ArqIncoException(ExceptionType.CONFLICT, "Ya existe otro perfil con ese nombre.");
+        if (appNombre != null) {
+            long duplicados = perfilRepository.countByNombreAndAplicacionExcluyendoId(nombreNormalizado, appNombre, id);
+            if (duplicados > 0) {
+                throw new ArqIncoException(ExceptionType.CONFLICT, "Ya existe otro perfil con ese nombre en esta aplicación.");
+            }
         }
 
         perfil.setNombre(nombreNormalizado);
@@ -103,29 +114,28 @@ public class GenPerfilService {
         return perfilMapper.toDto(perfilRepository.save(perfil));
     }
 
-
     // ✅ Obtener todos los perfiles paginados
     public Page<GenPerfilDto> getAllPerfilesPaginado(Integer page, Integer size, String aplicacionNombre) {
-        // Agregamos ordenamiento por nombre para que se vea ordenado
         PageRequest request = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "nombre"));
         
+        // Si hay aplicación, usamos el filtro
         if (aplicacionNombre != null && !aplicacionNombre.isEmpty()) {
-            // Usamos el nuevo método del repositorio
             return perfilRepository.findByAplicacionNombre(aplicacionNombre, request)
                     .map(perfilMapper::toDto);
         }
-
-        // Comportamiento por defecto (trae todos)
-        Page<GenPerfil> perfiles = perfilRepository.findAll(request);
-        return perfiles.map(perfilMapper::toDto);
+        
+        // Si no, devolvemos todo (o podrías retornar Page.empty() si prefieres forzar la app)
+        return perfilRepository.findAll(request).map(perfilMapper::toDto);
     }
     
 
     // ✅ Obtener todos los perfiles sin paginación
-    public List<GenPerfilDto> getAllPerfiles() {
+    public List<GenPerfilDto> getAllPerfiles(String aplicacionNombre) {
+        if (aplicacionNombre != null && !aplicacionNombre.isEmpty()) {
+            return perfilMapper.toDtoList(perfilRepository.findAllByAplicacionNombre(aplicacionNombre));
+        }
         return perfilMapper.toDtoList(perfilRepository.findAll());
     }
-    
     
 
     // ✅ Eliminar perfil

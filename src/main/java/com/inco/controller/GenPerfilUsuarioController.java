@@ -27,9 +27,12 @@ public class GenPerfilUsuarioController {
     @GetMapping("/pages")
     public ResponseEntity<Page<GenPerfilUsuarioDto>> getPerfilUsuariosPaginados(
             @RequestParam Integer page,
-            @RequestParam Integer size) {
+            @RequestParam Integer size,
+            @RequestParam(required = false) String aplicacion) { // <--- Nuevo param
 
-        Page<GenPerfilUsuarioDto> perfiles = genPerfilUsuarioService.getAllPerfilUsuariosPaginado(page, size);
+        // Pasamos la aplicación al servicio
+        Page<GenPerfilUsuarioDto> perfiles = genPerfilUsuarioService.getAllPerfilUsuariosPaginado(page, size, aplicacion);
+        
         if (perfiles.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NO_CONTENT);
         }

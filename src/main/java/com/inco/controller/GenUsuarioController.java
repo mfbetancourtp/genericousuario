@@ -28,8 +28,8 @@ public class GenUsuarioController {
     private GenUsuarioService genUsuarioService;
 
     @GetMapping
-    public List<GenUsuarioDto> getAll() {
-        return genUsuarioService.getAllUsuarios();
+    public List<GenUsuarioDto> getAll(@RequestParam(required = false) String aplicacion) {
+        return genUsuarioService.getAllUsuarios(aplicacion);
     }
     
     @GetMapping("/pages")
@@ -47,12 +47,21 @@ public class GenUsuarioController {
             return new ResponseEntity<>(genUsuario, HttpStatus.OK);
         }
     }
-	@PostMapping("/create")
-	public ResponseEntity<GenUsuarioDto> createUsuario(@RequestBody GenUsuarioDto usuario)throws ArqIncoException{
-		System.out.println("create");
-		GenUsuarioDto newUsuario=genUsuarioService.createUsuario(usuario);
-		return new ResponseEntity<GenUsuarioDto>(newUsuario,HttpStatus.CREATED);
-	}
+    @PostMapping("/create")
+    public ResponseEntity<GenUsuarioDto> createUsuario(
+            @RequestBody GenUsuarioDto usuario, 
+            @RequestParam(required = false) String aplicacion // <--- 1. AGREGAR ESTO
+    ) throws ArqIncoException {
+        
+        System.out.println("Creando usuario para app: " + aplicacion);
+        
+        // 2. MODIFICAR ESTA LÍNEA (Aquí es donde tienes el error rojo)
+        // Antes: genUsuarioService.createUsuario(usuario);
+        // Ahora: le pasas también la variable 'aplicacion'
+        GenUsuarioDto newUsuario = genUsuarioService.createUsuario(usuario, aplicacion);
+        
+        return new ResponseEntity<GenUsuarioDto>(newUsuario, HttpStatus.CREATED);
+    }
 	
 	@PutMapping("/update")
 	public ResponseEntity<GenUsuarioDto> updateUsuario(@RequestBody GenUsuarioDto usuario){

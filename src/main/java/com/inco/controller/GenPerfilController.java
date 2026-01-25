@@ -29,8 +29,9 @@ public class GenPerfilController {
     private GenPerfilService genPerfilService;
 
     @GetMapping
-    public List<GenPerfilDto> getAll() {
-        return genPerfilService.getAllPerfiles();
+    public List<GenPerfilDto> getAll(@RequestParam(required = false) String aplicacion) {
+        // Ahora pasamos el parámetro al servicio
+        return genPerfilService.getAllPerfiles(aplicacion);
     }
     
     @GetMapping("/pages")

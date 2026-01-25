@@ -41,6 +41,10 @@ public class GenUsuario implements Serializable {
 
     @Column(name = "documento")
     private String documento;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_aplicacion") // <--- Debe ser id_aplicacion, igual que en el SQL
+    private GenAplicacion aplicacion;
 
 	public Integer getId() {
 		return id;
@@ -112,6 +116,14 @@ public class GenUsuario implements Serializable {
 
 	public void setDocumento(String documento) {
 		this.documento = documento;
+	}
+
+	public GenAplicacion getAplicacion() {
+		return aplicacion;
+	}
+
+	public void setAplicacion(GenAplicacion aplicacion) {
+		this.aplicacion = aplicacion;
 	}
     
     

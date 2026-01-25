@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.inco.model.GenPerfilUsuario;
@@ -33,4 +34,6 @@ public interface GenPerfilUsuarioRepository extends JpaRepository<GenPerfilUsuar
     Page<GenPerfilUsuario> findAll(Pageable pageable);
 
     boolean existsByUsuario_IdAndPerfil_IdAndAplicacion_Id(Integer idUsuario, Integer idPerfil, Integer idAplicacion);
+    @Query("SELECT pu FROM GenPerfilUsuario pu JOIN pu.aplicacion a WHERE a.nombre = :appName")
+    Page<GenPerfilUsuario> findByAplicacionNombre(@Param("appName") String appName, Pageable pageable);
 }

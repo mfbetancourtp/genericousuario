@@ -1,5 +1,6 @@
 package com.inco.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -14,30 +15,22 @@ import com.inco.model.GenUsuario;
 @Repository
 public interface GenUsuarioRepository extends JpaRepository<GenUsuario, Integer> {
 
+    // Método existente para login
     GenUsuario findByUsuarioLogin(String usuarioLogin);
 
-    // Mantenemos tu query original por si se usa en otro lado, pero la nueva es la de abajo
-    @Query("SELECT u FROM GenUsuario u JOIN FETCH u.cliente")
-    Page<GenUsuario> findAllWithCliente(Pageable pageable);
+    // Método existente para validación de duplicados
+    @Query("SELECT u FROM GenUsuario u WHERE u.usuarioLogin = :usuarioLogin AND u.documento = :documento")
+    Optional<GenUsuario> findByUsuarioLoginAndDocumento(@Param("usuarioLogin") String usuarioLogin, @Param("documento") String documento);
 
-    // --- NUEVA QUERY PARA FILTRAR POR APP ---
-    // Selecciona el usuario y su cliente, PERO solo si el usuario tiene un perfil en la aplicación dada.
-    // Ajusta 'GenPerfilUsuario' y 'GenAplicacion' a como se llamen tus Entidades en Java.
-    @Query(value = "SELECT u FROM GenUsuario u " +
-            "JOIN FETCH u.cliente " +
-            "WHERE u.id IN (" +
-            "    SELECT p.usuario.id FROM GenPerfilUsuario p " +
-            "    JOIN p.aplicacion a " +
-            "    WHERE a.nombre = :nombreAplicacion" +
-            ")",
-    countQuery = "SELECT count(u) FROM GenUsuario u " +
-                 "WHERE u.id IN (" +
-                 "    SELECT p.usuario.id FROM GenPerfilUsuario p " +
-                 "    JOIN p.aplicacion a " +
-                 "    WHERE a.nombre = :nombreAplicacion" +
-                 ")")
+    // ✅ 1. SOLUCIÓN A TU ERROR (Paginado con filtro por App)
+    @Query("SELECT u FROM GenUsuario u JOIN FETCH u.cliente WHERE u.aplicacion.nombre = :nombreAplicacion")
     Page<GenUsuario> findByAplicacion(@Param("nombreAplicacion") String nombreAplicacion, Pageable pageable);
 
-    @Query("SELECT u FROM GenUsuario u WHERE u.usuarioLogin = :usuarioLogin AND u.documento = :documento")
-    Optional<GenUsuario> findByUsuarioLoginAndDocumento(@Param("usuarioLogin") String usuarioLogin, @Param("documento") String documento);    
+    // ✅ 2. LISTADO SIN PAGINACIÓN (Para el método getAllUsuarios)
+    @Query("SELECT u FROM GenUsuario u JOIN FETCH u.cliente JOIN u.aplicacion a WHERE a.nombre = :appName")
+    List<GenUsuario> findAllByAplicacionNombre(@Param("appName") String appName);
+
+    // ✅ 3. LISTADO GENERAL (Legacy / Admin global)
+    @Query("SELECT u FROM GenUsuario u JOIN FETCH u.cliente")
+    Page<GenUsuario> findAllWithCliente(Pageable pageable);
 }
